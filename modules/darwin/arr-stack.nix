@@ -37,6 +37,16 @@
         default = "*";
         description = "Bind address for Sonarr/Radarr/Prowlarr (and Transmission RPC).";
       };
+      networkMounts = mkOption {
+        type = types.listOf types.str;
+        default = [];
+        example = ["/System/Volumes/Data/nas/media"];
+        description = ''
+          NFS automounts the library is on, for Sonarr, Radarr and Jellyfin
+          (their `networkMounts`): they start through the privacy-grant
+          launcher once these are mounted.
+        '';
+      };
     };
     config = mkIf cfg.enable (let
       privateHttpService = port: accessGroups: {
@@ -69,10 +79,12 @@
         sonarr = {
           enable = true;
           settings.bind-address = cfg.listenAddress;
+          inherit (cfg) networkMounts;
         };
         radarr = {
           enable = true;
           settings.bind-address = cfg.listenAddress;
+          inherit (cfg) networkMounts;
         };
         prowlarr = {
           enable = true;
@@ -93,6 +105,7 @@
         };
         jellyfin = {
           enable = true;
+          inherit (cfg) networkMounts;
           knownProxies = ["100.64.0.0/10"];
           oidc = {
             enable = true;

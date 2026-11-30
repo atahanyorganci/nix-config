@@ -17,6 +17,11 @@
       ;
     inherit (lib.types) bool lines listOf nullOr path str;
     cfg = config.services.jellyfin;
+    # Through the launcher and the mount wait when the library is on NFS.
+    programArguments = args:
+      if cfg.networkMounts == []
+      then args
+      else [config.tccLauncher.path config.nfsClient.waitForMounts] ++ cfg.networkMounts ++ ["--"] ++ args;
     # Authelia's client for Jellyfin. The secret is in nix-secrets twice: in
     # this host's file for the plugin, and as a PBKDF2 digest in the Authelia
     # host's file (`secretDigest`).
@@ -206,6 +211,17 @@
             passed with `--logdir` see [#log-directory](https://jellyfin.org/docs/general/administration/configuration/#log-directory)
           '';
         };
+        networkMounts = mkOption {
+          type = listOf str;
+          default = [];
+          example = ["/System/Volumes/Data/nas/media"];
+          description = ''
+            NFS automounts (`nfsClient.automounts`) the library is on. When
+            set, Jellyfin starts through the privacy-grant launcher
+            (`tccLauncher`), which holds the Network Volumes grant across
+            updates, and only once every one of them is mounted.
+          '';
+        };
         knownProxies = mkOption {
           type = listOf str;
           default = [];
@@ -315,6 +331,10 @@
         {
           assertion = cfg.oidc.enable && !cfg.oidc.passwordLogin -> cfg.oidc.loginButton != null;
           message = "services.jellyfin.oidc: without `passwordLogin`, the login page needs a `loginButton`.";
+        }
+        {
+          assertion = cfg.networkMounts != [] -> config.tccLauncher.enable && config.nfsClient.enable;
+          message = "services.jellyfin.networkMounts needs tccLauncher.enable and nfsClient.enable.";
         }
       ];
 
@@ -439,7 +459,7 @@
         jellyfin = {
           serviceConfig = {
             Label = "org.jellyfin.server";
-            ProgramArguments = [
+            ProgramArguments = programArguments [
               "${getExe cfg.package}"
               "--datadir"
               "${cfg.dataDir}"

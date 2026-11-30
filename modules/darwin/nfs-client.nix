@@ -19,10 +19,14 @@
 #   practice the GUI session, where the ticket agent and the services run.
 # - macOS guards /etc/auto_master as an administration file: activate over
 #   SSH (sshd has Full Disk Access), not from a session lacking it.
+# - Services that read a share can start through `waitForMounts`, which
+#   touches the mount points and starts the program only once each is an NFS
+#   mount, so nothing runs against an empty mount point at login.
 {
   flake.modules.darwin.nfs-client = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     cfg = config.nfsClient;
@@ -32,6 +36,7 @@
       concatStringsSep
       escapeShellArg
       hasPrefix
+      literalExpression
       mapAttrsToList
       mkEnableOption
       mkIf
@@ -71,6 +76,32 @@
     '';
 
     mapName = "auto_nix";
+
+    # wait-for-nfs MOUNT... -- PROGRAM [ARGUMENT...]
+    waitForMounts = pkgs.writeShellScript "wait-for-nfs" ''
+      set -u
+      mounts=()
+      while (($#)) && [ "$1" != -- ]; do
+        mounts+=("$1")
+        shift
+      done
+      if (($# < 2)); then
+        echo "usage: wait-for-nfs MOUNT... -- PROGRAM [ARGUMENT...]" >&2
+        exit 64
+      fi
+      shift
+      for mount in "''${mounts[@]}"; do
+        # Touching the path triggers the automounter; ten minutes at most.
+        for _ in $(seq 1 120); do
+          /bin/ls "$mount" >/dev/null 2>&1
+          /sbin/mount | grep -qF " on $mount (nfs" && continue 2
+          sleep 5
+        done
+        echo "wait-for-nfs: $mount is not an NFS mount, not starting $1" >&2
+        exit 1
+      done
+      exec "$@"
+    '';
 
     automountModule = {...}: {
       options = {
@@ -123,6 +154,18 @@
         description = ''
           NFS shares mounted by macOS's automounter on first access, through a
           direct map (`/etc/${mapName}`) included from /etc/auto_master.
+        '';
+      };
+
+      waitForMounts = mkOption {
+        type = types.str;
+        readOnly = true;
+        default = "${waitForMounts}";
+        defaultText = literalExpression "<wait-for-nfs script>";
+        description = ''
+          `wait-for-nfs MOUNT... -- PROGRAM [ARGUMENT...]`: triggers each
+          automount, waits until all are NFS mounts, then execs the program.
+          After ten minutes without them it exits 1, for launchd to retry.
         '';
       };
 

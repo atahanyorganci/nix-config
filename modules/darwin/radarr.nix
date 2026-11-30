@@ -15,6 +15,11 @@
       mkIf
       ;
     cfg = config.services.radarr;
+    # Through the launcher and the mount wait when the library is on NFS.
+    programArguments = args:
+      if cfg.networkMounts == []
+      then args
+      else [config.tccLauncher.path config.nfsClient.waitForMounts] ++ cfg.networkMounts ++ ["--"] ++ args;
   in {
     options = {
       services.radarr = {
@@ -58,6 +63,17 @@
             };
           };
         };
+        networkMounts = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          example = ["/System/Volumes/Data/nas/media"];
+          description = ''
+            NFS automounts (`nfsClient.automounts`) the library is on. When
+            set, Radarr starts through the privacy-grant launcher
+            (`tccLauncher`), which holds the Network Volumes grant across
+            updates, and only once every one of them is mounted.
+          '';
+        };
         extraFlags = mkOption {
           type = types.listOf types.str;
           default = [];
@@ -67,6 +83,13 @@
       };
     };
     config = mkIf cfg.enable {
+      assertions = [
+        {
+          assertion = cfg.networkMounts != [] -> config.tccLauncher.enable && config.nfsClient.enable;
+          message = "services.radarr.networkMounts needs tccLauncher.enable and nfsClient.enable.";
+        }
+      ];
+
       # Create necessary directories during system activation
       system.activationScripts.postActivation.text = ''
         echo "Creating Radarr directories..."
@@ -78,13 +101,14 @@
       launchd.user.agents.radarr = {
         serviceConfig = {
           Label = "io.radarr.daemon";
-          ProgramArguments =
+          ProgramArguments = programArguments (
             [
               "${lib.getExe cfg.package}"
               "-nobrowser"
               "-data=${cfg.dataDir}"
             ]
-            ++ cfg.extraFlags;
+            ++ cfg.extraFlags
+          );
           WorkingDirectory = cfg.dataDir;
           RunAtLoad = true;
           KeepAlive = {
