@@ -240,9 +240,20 @@
         # Smart search in English and Turkish: Pareto-optimal for both in
         # Immich's model benchmarks, at about 2.8 GiB while loaded.
         machineLearning.clip.modelName = "ViT-L-16-SigLIP2-256__webli";
-        # sharp decodes at most UV_THREADPOOL_SIZE images at once (below);
-        # more jobs than that only wait for a thread.
+        # The backlog's last images are videos, whose thumbnails are ffmpeg
+        # reads of the original over NFS. At sixteen they took the whole
+        # gigabit link and the other queues crawled; at eight the queue still
+        # drains at the rate the link allows.
         job.thumbnailGeneration.concurrency = 8;
+        # Machine learning is the long pole; the server only queues requests
+        # at the model service's four threads, so more jobs than threads keeps
+        # it fed while files are read and resized.
+        job.ocr.concurrency = 12;
+        job.smartSearch.concurrency = 3;
+        job.faceDetection.concurrency = 8;
+        # Software x264: the legacy videos left in the queue are long, and
+        # four at once still leaves the efficiency half of the chip idle.
+        job.videoConversion.concurrency = 16;
       };
       # libuv's pool (default 4) runs sharp's decodes and every fs call, so
       # with four thumbnails in flight the other queues' file reads waited
