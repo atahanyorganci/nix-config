@@ -1106,11 +1106,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1795385037,
-        "narHash": "sha256-ORRHwerxJa5GqwRSa5ktC6EHPUV2HT0KRtclxm+0dwY=",
+        "lastModified": 1796029703,
+        "narHash": "sha256-d+c1RYUpLZHvFv2UEq9vQhUBhz4u13If6ErgdzAEK68=",
         "owner": "atahanyorganci",
         "repo": "nix-secrets",
-        "rev": "a9c725dc0f0aceee32dddff27695d1719471f75b",
+        "rev": "befc69b750d97846d9de37a1d1edce7dd4532808",
         "type": "github"
       },
       "original": {
