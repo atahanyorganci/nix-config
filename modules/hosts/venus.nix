@@ -219,17 +219,10 @@
         source = "nas.local:/volume1/Immich";
         options = nasOptions "immich";
       };
-      # The family photo archive, read in place by Immich external
-      # libraries; read-only, so nothing on this side can change it.
+      # Movies and TV shows: written by Sonarr and Radarr, read by Jellyfin.
       automounts.media = {
         mountPoint = "/System/Volumes/Data/nas/media";
         source = "nas.local:/volume1/Media";
-        options = ["ro"] ++ nasOptions "immich";
-      };
-      # Movies and TV shows: written by Sonarr and Radarr, read by Jellyfin.
-      automounts.videos = {
-        mountPoint = "/System/Volumes/Data/nas/videos";
-        source = "nas.local:/volume1/Videos";
         options = nasOptions "media";
       };
     };
