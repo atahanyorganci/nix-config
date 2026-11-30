@@ -95,7 +95,11 @@ in {
 
     keytabFileName = name: "${replaceStrings ["/" "@"] ["_" "_"] name}.keytab";
 
-    principalModule = {name, ...}: {
+    principalModule = {
+      name,
+      config,
+      ...
+    }: {
       options = {
         passwordFile = mkOption {
           type = types.str;
@@ -120,9 +124,18 @@ in {
           path = mkOption {
             type = types.str;
             readOnly = true;
-            default = "${keytabDir}/${keytabFileName name}";
+            default =
+              if config.keytab.owner == null || config.keytab.owner == "root"
+              then "${keytabDir}/${keytabFileName name}"
+              else "/Users/${config.keytab.owner}/.local/share/krb5-keytabs/${keytabFileName name}";
             defaultText = literalExpression ''"''${stateDir}/keytabs/<principal>.keytab"'';
-            description = "Where the keytab is written.";
+            description = ''
+              Where the keytab is written. A keytab owned by a user goes under
+              that user's home instead of `stateDir`: launchd agents run in the
+              user's session and cannot read `stateDir`, so kinit fails there
+              with "unknown enctype" and the ticket is never renewed, while the
+              file is just as private in the home at mode 0400.
+            '';
           };
         };
       };
@@ -179,6 +192,8 @@ in {
             | ${kadminLocal}/bin/krb5-local-kadmin >/dev/null
         fi
         ${optionalString (principal.keytab.owner != null) ''
+        install -d -m 0700 -o ${escapeShellArg principal.keytab.owner} -g staff \
+          "$(dirname ${escapeShellArg principal.keytab.path})"
         # ktadd appends to an existing file, so export into a fresh one.
         tmp="$(mktemp -u ${keytabDir}/.ktadd.XXXXXX)"
         ${kadminLocal}/bin/krb5-local-kadmin -q "ktadd -norandkey -k $tmp ${name}" >/dev/null
