@@ -15,12 +15,14 @@
   # 256 KiB transfers, the most DSM accepts (it clamps larger requests):
   # against macOS's default 32 KiB, sequential writes went from 62 to 115
   # MB/s (the gigabit link) and eight parallel 3 MB writes from 44 to 69 MB/s.
-  nasOptions = [
+  # Each share is reached as one client principal (`principal`), which DSM
+  # maps to a DSM user, so that user owns everything written through it.
+  nasOptions = principal: [
     "vers=3"
     "rsize=262144"
     "wsize=262144"
     "sec=krb5"
-    "principal=immich@YORGANCI.DEV"
+    "principal=${principal}@YORGANCI.DEV"
     "sprincipal=nfs@nas.yorganci.dev"
     "resvport"
     "hard"
@@ -173,7 +175,8 @@
     # nfs/nas.yorganci.dev, exported once with `sudo krb5-local-kadmin -q
     # "ktadd -norandkey -k <file> nfs/nas.yorganci.dev"` and imported in DSM
     # (File Services > NFS > Kerberos Settings), with immich@YORGANCI.DEV
-    # mapped to the DSM user immich.
+    # mapped to the DSM user immich and media@YORGANCI.DEV to the DSM user
+    # media.
     kerberos = {
       enable = true;
       masterPasswordFile = config.sops.secrets."kerberos/master".path;
@@ -183,6 +186,10 @@
           passwordFile = config.sops.secrets."kerberos/immich".path;
           keytab.owner = user.username;
         };
+        media = {
+          passwordFile = config.sops.secrets."kerberos/media".path;
+          keytab.owner = user.username;
+        };
       };
       # The GUI session's: it triggers the automounted share (tickets are per
       # login session) and runs Immich.
@@ -190,11 +197,17 @@
         principal = "immich";
         user = user.username;
       };
+      # The same session's, for the video library (Jellyfin, Sonarr, Radarr).
+      tickets.media = {
+        principal = "media";
+        user = user.username;
+      };
     };
     sops.secrets = {
       "kerberos/master" = {};
       "kerberos/nfs-nas" = {};
       "kerberos/immich" = {};
+      "kerberos/media" = {};
     };
     # NFSv4 owners map through this domain; DSM's NFSv4 domain matches.
     nfsClient = {
@@ -204,14 +217,20 @@
       automounts.immich = {
         mountPoint = "/System/Volumes/Data/nas/immich";
         source = "nas.local:/volume1/Immich";
-        options = nasOptions;
+        options = nasOptions "immich";
       };
       # The family photo archive, read in place by Immich external
       # libraries; read-only, so nothing on this side can change it.
       automounts.media = {
         mountPoint = "/System/Volumes/Data/nas/media";
         source = "nas.local:/volume1/Media";
-        options = ["ro"] ++ nasOptions;
+        options = ["ro"] ++ nasOptions "immich";
+      };
+      # Movies and TV shows: written by Sonarr and Radarr, read by Jellyfin.
+      automounts.videos = {
+        mountPoint = "/System/Volumes/Data/nas/videos";
+        source = "nas.local:/volume1/Videos";
+        options = nasOptions "media";
       };
     };
     # Holds the Network Volumes grant for Immich's server.
