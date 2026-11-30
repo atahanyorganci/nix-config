@@ -106,6 +106,8 @@
     arr-stack = {
       enable = true;
       domain = "yorganci.dev";
+      # Movies and TV shows on the NAS.
+      networkMounts = [config.nfsClient.automounts.media.mountPoint];
     };
     # Calibre
     calibre-web = {
@@ -148,18 +150,7 @@
           writeList = [user.username];
         };
       in {
-        Media =
-          private
-          // {
-            path = "/Volumes/Atahan/Videos";
-            comment = "Movies and TV shows";
-          };
-        Documents =
-          private
-          // {
-            path = "/Volumes/Atahan/Documents";
-            comment = "Documents on the external drive";
-          };
+        # Movies and TV shows are on the NAS, which serves them itself.
         Downloads =
           private
           // {
