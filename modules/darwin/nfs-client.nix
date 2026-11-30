@@ -19,6 +19,11 @@
 #   practice the GUI session, where the ticket agent and the services run.
 # - macOS guards /etc/auto_master as an administration file: activate over
 #   SSH (sshd has Full Disk Access), not from a session lacking it.
+# - `syntheticLinks` adds root-level symlinks (synthetic.conf(5)), such as
+#   /nas for /System/Volumes/Data/nas: Sonarr and Radarr refuse any path
+#   under /System on macOS (their `SystemFolders`), so they need the shares
+#   by another name. apfs.util creates them without a reboot, as nix-darwin
+#   does for /run.
 # - Services that read a share can start through `waitForMounts`, which
 #   touches the mount points and starts the program only once each is an NFS
 #   mount, so nothing runs against an empty mount point at login.
@@ -169,6 +174,18 @@
         '';
       };
 
+      syntheticLinks = mkOption {
+        type = types.attrsOf types.str;
+        default = {};
+        example = {nas = "System/Volumes/Data/nas";};
+        description = ''
+          Symlinks at the root of the filesystem, name to target relative to
+          /, added to /etc/synthetic.conf (which Nix and nix-darwin share).
+          Entries are only added; one dropped from here stays in the file
+          until removed by hand.
+        '';
+      };
+
       stockSha256 = mkOption {
         type = types.listOf types.str;
         default = ["933a32202a6ca9d47c1a0af25f8577369b0134ce749002de1228f2b23a909142"];
@@ -234,6 +251,32 @@
         system.activationScripts.postActivation.text = ''
           echo "Reloading the automounter..."
           /usr/sbin/automount -c >/dev/null || echo "warning: automount -c failed" >&2
+        '';
+      })
+
+      (mkIf (cfg.syntheticLinks != {}) {
+        assertions =
+          mapAttrsToList (name: target: {
+            assertion = builtins.match "[A-Za-z0-9._-]+" name != null && !(hasPrefix "/" target);
+            message = "nfsClient.syntheticLinks.${name}: use a plain name, and a target relative to /.";
+          })
+          cfg.syntheticLinks;
+
+        system.activationScripts.extraActivation.text = ''
+          echo "Setting up root-level links in /etc/synthetic.conf..."
+          ${concatStrings (mapAttrsToList (name: target: ''
+              if ! /usr/bin/awk -F '\t' -v n=${escapeShellArg name} '$1 == n { found = 1 } END { exit !found }' /etc/synthetic.conf 2>/dev/null; then
+                printf '%s\t%s\n' ${escapeShellArg name} ${escapeShellArg target} >> /etc/synthetic.conf
+              fi
+            '')
+            cfg.syntheticLinks)}
+          /System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -t || true
+          ${concatStrings (mapAttrsToList (name: target: ''
+              if [ "$(readlink /${name})" != ${escapeShellArg target} ]; then
+                echo "warning: /${name} does not link to ${target}; check /etc/synthetic.conf and reboot" >&2
+              fi
+            '')
+            cfg.syntheticLinks)}
         '';
       })
     ]);

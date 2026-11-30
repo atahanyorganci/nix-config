@@ -210,6 +210,9 @@
         source = "nas.local:/volume1/Immich";
         options = nasOptions "immich";
       };
+      # The shares as /nas/<name> too: Sonarr and Radarr refuse paths under
+      # /System, so their library is /nas/media. Jellyfin uses either.
+      syntheticLinks.nas = "System/Volumes/Data/nas";
       # Movies and TV shows: written by Sonarr and Radarr, read by Jellyfin.
       automounts.media = {
         mountPoint = "/System/Volumes/Data/nas/media";
