@@ -2,16 +2,16 @@
   flake.overlays.netbird-server = final: _prev: {
     netbird-server = final.buildGoModule rec {
       pname = "netbird-server";
-      version = "0.83.2";
+      version = "0.84.1";
 
       src = final.fetchFromGitHub {
         owner = "netbirdio";
         repo = "netbird";
         tag = "v${version}";
-        hash = "sha256-t4ldTHghqmSNQf2VFRgR/rYGd0ARnok6Bu31Vhv0t4A=";
+        hash = "sha256-M1ATAwUM9JAXXzX8zjlfOs4r7cIto287rXYOgoWnxkM=";
       };
 
-      vendorHash = "sha256-iIbATQiIfazszBSi4jl5Ys/27uYwfweEMo+4BLSnRms=";
+      vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
 
       proxyVendor = true;
 

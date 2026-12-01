@@ -2,13 +2,13 @@
   flake.overlays.netbird-proxy = final: _prev: {
     netbird-proxy = final.buildGoModule rec {
       pname = "netbird-proxy";
-      version = "0.83.2";
+      version = "0.84.1";
 
       src = final.fetchFromGitHub {
         owner = "netbirdio";
         repo = "netbird";
         tag = "v${version}";
-        hash = "sha256-t4ldTHghqmSNQf2VFRgR/rYGd0ARnok6Bu31Vhv0t4A=";
+        hash = "sha256-M1ATAwUM9JAXXzX8zjlfOs4r7cIto287rXYOgoWnxkM=";
       };
 
       # Share the go-modules derivation name across NetBird components.
@@ -16,7 +16,7 @@
         name = "netbird-${version}-go-modules";
       };
 
-      vendorHash = "sha256-iIbATQiIfazszBSi4jl5Ys/27uYwfweEMo+4BLSnRms=";
+      vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
 
       # Forward backend cookies verbatim. Upstream reparses the Cookie header
       # to drop its own `nb_session`, and net/http silently discards values
