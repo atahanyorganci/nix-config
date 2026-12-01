@@ -188,7 +188,7 @@
         principal = "immich";
         user = user.username;
       };
-      # The same session's, for the video library (Jellyfin, Sonarr, Radarr).
+      # The same session's, for the video library (Jellyfin, Sonarr, Radarr, Bazarr).
       tickets.media = {
         principal = "media";
         user = user.username;
@@ -213,7 +213,7 @@
       # The shares as /nas/<name> too: Sonarr and Radarr refuse paths under
       # /System, so their library is /nas/media. Jellyfin uses either.
       syntheticLinks.nas = "System/Volumes/Data/nas";
-      # Movies and TV shows: written by Sonarr and Radarr, read by Jellyfin.
+      # Movies and TV shows: written by Sonarr, Radarr and Bazarr (subtitles), read by Jellyfin.
       automounts.media = {
         mountPoint = "/System/Volumes/Data/nas/media";
         source = "nas.local:/volume1/Media";

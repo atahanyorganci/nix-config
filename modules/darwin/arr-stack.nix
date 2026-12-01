@@ -23,6 +23,7 @@
             - Sonarr
             - Radarr
             - Prowlarr
+            - Bazarr
             - Transmission
             - Jellyfin
           '';
@@ -35,14 +36,14 @@
       listenAddress = mkOption {
         type = types.str;
         default = "*";
-        description = "Bind address for Sonarr/Radarr/Prowlarr (and Transmission RPC).";
+        description = "Bind address for Sonarr/Radarr/Prowlarr/Bazarr (and Transmission RPC).";
       };
       networkMounts = mkOption {
         type = types.listOf types.str;
         default = [];
         example = ["/System/Volumes/Data/nas/media"];
         description = ''
-          NFS automounts the library is on, for Sonarr, Radarr and Jellyfin
+          NFS automounts the library is on, for Sonarr, Radarr, Bazarr and Jellyfin
           (their `networkMounts`): they start through the privacy-grant
           launcher once these are mounted.
         '';
@@ -72,6 +73,7 @@
         tv = privateHttpService config.services.sonarr.settings.port ["Admin"];
         film = privateHttpService config.services.radarr.settings.port ["Admin"];
         indexer = privateHttpService config.services.prowlarr.settings.port ["Admin"];
+        subtitles = privateHttpService config.services.bazarr.settings.port ["Admin"];
         watch = publicHttpService 8096;
         download = privateHttpService config.services.transmission.settings."rpc-port" ["Admin"];
       };
@@ -89,6 +91,12 @@
         prowlarr = {
           enable = true;
           settings.bind-address = cfg.listenAddress;
+        };
+        # Writes subtitles next to the videos, so it needs the library too.
+        bazarr = {
+          enable = true;
+          settings.bind-address = cfg.listenAddress;
+          inherit (cfg) networkMounts;
         };
         transmission = {
           enable = true;
