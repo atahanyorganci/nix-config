@@ -74,11 +74,6 @@
             stylix.overlays.enable = false;
           }
         ])
-        # Home Manager removed `programs.wayprompt` (nixpkgs dropped the
-        # package) and asserts against any definition, but Stylix's wayprompt
-        # target still sets it. Off, the target defines nothing. Drop this
-        # once Stylix removes the target.
-        [{stylix.targets.wayprompt.enable = false;}]
       ];
     };
 
