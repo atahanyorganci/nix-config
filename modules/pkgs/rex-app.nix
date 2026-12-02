@@ -19,11 +19,11 @@
     ) {
       rex-app = final.stdenvNoCC.mkDerivation (finalAttrs: {
         pname = "rex-app";
-        version = "0.1.0-2061";
+        version = "0.1.0-2235";
 
         src = final.fetchurl {
           url = "https://blob.superlogical.com/public/rex-app/preview-arm64/Rex-${finalAttrs.version}.dmg";
-          hash = "sha256-CYl5gf2Uq1f2RLDTYWPJUe+MtLa/AYCR7wan7kJGVsw=";
+          hash = "sha256-0Avq4D+PQoFA7ch/vaysIkbvIc8x3WJ22a9b/KHvX6I=";
         };
 
         # The DMG is HFS+, so undmg handles it (no hdiutil needed).
