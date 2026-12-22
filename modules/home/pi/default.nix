@@ -46,7 +46,7 @@
     settingsFile = jsonFormat.generate "pi-settings.json" settingsJson;
     keybindingsFile = jsonFormat.generate "pi-keybindings.json" keybindingsJson;
     modelsFile = jsonFormat.generate "pi-models.json" cfg.models;
-    modelProfilesFile = jsonFormat.generate "pi-model-profile.json" modelProfilesJson;
+    modelProfilesFile = jsonFormat.generate "pi-llm-gateway.json" modelProfilesJson;
 
     # Files are copied into place, not symlinked. Pi rewrites settings.json at
     # runtime (`/model` Ctrl+S, `/settings`, and its own changelog/analytics
@@ -461,8 +461,8 @@
         };
         default = {};
         description = ''
-          Configuration for the `model-profile` extension, written to
-          {file}`model-profile.json` in {option}`programs.pi.configDir`.
+          Model-profile configuration for the `llm-gateway` extension, written
+          to {file}`llm-gateway.json` in {option}`programs.pi.configDir`.
 
           Only written when {option}`models` is non-empty. The extension
           itself still has to be listed in {option}`programs.pi.extensions`;
@@ -523,12 +523,12 @@
       # Pi only ever reads these, so unlike the JSON files they can stay
       # strictly declarative as symlinks into the store.
       #
-      # model-profile.json belongs here rather than in `managedFiles`: it is
+      # llm-gateway.json belongs here rather than in `managedFiles`: it is
       # owned by an extension that only ever reads it, so nothing rewrites it
       # at runtime and a read-only store symlink costs nothing.
       home.file =
         lib.optionalAttrs hasModelProfiles {
-          "${cfg.configDir}/model-profile.json".source = modelProfilesFile;
+          "${cfg.configDir}/llm-gateway.json".source = modelProfilesFile;
         }
         // lib.optionalAttrs (cfg.context != "") (
           if lib.isPath cfg.context

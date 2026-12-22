@@ -1,5 +1,6 @@
 /**
- * model-profile — per-model context budgets and the provider's fast path.
+ * Per-model context budgets and the provider's fast path, registered as part of
+ * the llm-gateway extension.
  *
  * Two independent axes over the active model:
  *
@@ -12,9 +13,9 @@
  * They are kept orthogonal on purpose: neither changes the model, and each
  * leaves the other's setting alone.
  *
- * Configuration lives in `${agentDir}/model-profile.json`, with trusted
- * projects able to layer `${cwd}/.pi/model-profile.json` over it. See
- * `config.ts` for the schema.
+ * Configuration lives in `${agentDir}/llm-gateway.json`, with trusted projects
+ * able to layer `${cwd}/.pi/llm-gateway.json` over it. See `config.ts` for the
+ * schema.
  */
 
 import { CONFIG_DIR_NAME, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -23,7 +24,7 @@ import { applyContextProfile, nextContextProfile, requestContextProfile, resolve
 import { setFastMode, settleFastResponse, withFastPath } from "./fast.ts";
 import { State, STATUS_KEY, formatTokens, modelKey, renderStatus, savedContextProfile } from "./state.ts";
 
-export default function modelProfileExtension(pi: ExtensionAPI): void {
+export function registerModelProfile(pi: ExtensionAPI): void {
 	// Loaded eagerly: the shortcut bindings must be known before the
 	// registration calls at the bottom of this function.
 	const global: LoadResult = loadGlobalConfig();
@@ -89,7 +90,7 @@ export default function modelProfileExtension(pi: ExtensionAPI): void {
 			state.config = project.config;
 			error = project.error;
 		}
-		if (error) ctx.ui.notify(`model-profile config error: ${error}`, "error");
+		if (error) ctx.ui.notify(`llm-gateway config error: ${error}`, "error");
 
 		restore(ctx);
 

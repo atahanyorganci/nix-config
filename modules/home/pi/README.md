@@ -76,7 +76,7 @@ Add the flake that provides this module as an input and import
 | `models`        | Free-form custom providers and models written to `models.json`.                                                      |
 | `extensions`    | Extensions linked into `configDir/extensions`, each `{ name; src; }`.                                                |
 | `context`       | Global agent context written to `AGENTS.md`; inline text or a path.                                                  |
-| `modelProfiles` | Context budgets and fast-mode flags for the `model-profile` extension, written to `model-profile.json`.              |
+| `modelProfiles` | Context budgets and fast-mode flags for the `llm-gateway` extension, written to `llm-gateway.json`.                |
 
 ## Extensions
 
@@ -106,19 +106,19 @@ Pi finds a directory's entry point through its `package.json` `pi` manifest, or
 failing that an `index.ts` beside it. A directory with neither is not loadable;
 point `src` at the file itself instead.
 
-### model-profile
+### llm-gateway
 
-`modelProfiles` configures the in-tree `model-profile` extension, which adds
-switchable context budgets per model and a session-wide fast-mode toggle. It
-only writes the configuration; the extension still has to be listed in
-`extensions`:
+`modelProfiles` configures the in-tree `llm-gateway` extension, which registers
+the keyless gateway provider and adds switchable context budgets per model plus
+a session-wide fast-mode toggle. It only writes the configuration; the
+extension still has to be listed in `extensions`:
 
 ```nix
 programs.pi = {
   extensions = [
     {
-      name = "model-profile";
-      src = "${pkgs.yorganci-pi-extension}/model-profile";
+      name = "llm-gateway";
+      src = "${pkgs.yorganci-pi-extension}/llm-gateway";
     }
   ];
 
@@ -134,11 +134,13 @@ programs.pi = {
 ```
 
 Models are keyed `"provider/modelId"`. Entries that end up empty are dropped, so
-a model may configure either axis alone. Unlike the other JSON files this one is
-symlinked rather than copied: it belongs to an extension that only ever reads
-it, so nothing rewrites it at runtime.
+a model may configure either axis alone. The file is optional: a model with no
+entry derives its context profiles from `cost.tiers` and its fast path from
+metadata such as the llm-gateway provider's `serviceTiers`. Unlike the other
+JSON files this one is symlinked rather than copied: it belongs to an extension
+that only ever reads it, so nothing rewrites it at runtime.
 
-See `packages/pi-extension/src/model-profile/README.md` for the extension's own
+See `packages/pi-extension/src/llm-gateway/README.md` for the extension's own
 behaviour and the file format it accepts.
 
 When `src` is a directory it is copied without `node_modules`, build caches or

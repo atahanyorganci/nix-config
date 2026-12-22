@@ -16,8 +16,10 @@ import type { Config, ModelProfileConfig } from "./config.ts";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 
-export const ENTRY_TYPE = "model-profile-context";
-export const STATUS_KEY = "model-profile";
+export const ENTRY_TYPE = "llm-gateway-context";
+/** Earlier releases stored context profiles under the model-profile extension name. */
+const LEGACY_ENTRY_TYPE = "model-profile-context";
+export const STATUS_KEY = "llm-gateway";
 
 export type AnyModel = Model<Api> | Model<any>;
 
@@ -41,6 +43,49 @@ export interface PersistedContext {
 
 export function modelKey(model: AnyModel): string {
 	return `${model.provider}/${model.id}`;
+}
+
+function profileName(tokens: number): string {
+	return tokens % 1000 === 0 ? `${tokens / 1000}k` : String(tokens);
+}
+
+/**
+ * Context profiles derived from a model's price breaks, mirroring the old Nix
+ * configuration: one capped at each tier threshold below the context window,
+ * plus `full`. Sessions start on the lowest so pi compacts before a request is
+ * billed at the next tier. Flat-priced models get no profiles.
+ */
+function derivedContextProfiles(model: AnyModel): Record<string, number> | undefined {
+	const thresholds = new Set<number>();
+	for (const tier of model.cost?.tiers ?? []) {
+		const tokens = tier.inputTokensAbove;
+		if (Number.isInteger(tokens) && tokens > 0 && tokens < model.contextWindow) thresholds.add(tokens);
+	}
+	if (thresholds.size === 0) return undefined;
+
+	const profiles: Record<string, number> = {};
+	for (const tokens of [...thresholds].sort((a, b) => a - b)) profiles[profileName(tokens)] = tokens;
+	profiles.full = model.contextWindow;
+	return profiles;
+}
+
+/**
+ * Fast mode follows the model's advertised service tiers. The llm-gateway
+ * provider copies `/v1/models`'s `service_tiers` onto each model as
+ * `serviceTiers`, so priority-capable models need no local configuration.
+ */
+function derivedFastMode(model: AnyModel): boolean {
+	const tiers = (model as { serviceTiers?: unknown }).serviceTiers;
+	return Array.isArray(tiers) && tiers.includes("priority");
+}
+
+/** A profile for a model with no explicit config entry, or undefined when there is nothing to derive. */
+export function deriveModelProfile(model: AnyModel | undefined): ModelProfileConfig | undefined {
+	if (!model) return undefined;
+	const context = derivedContextProfiles(model);
+	const fast = derivedFastMode(model);
+	if (!context && !fast) return undefined;
+	return context ? { context, defaultContext: Object.keys(context)[0]!, fast } : { fast };
 }
 
 /** `272000` renders as `272k`, `1050000` as `1.05m`. */
@@ -78,7 +123,8 @@ export class State {
 	}
 
 	configFor(model: AnyModel | undefined): ModelProfileConfig | undefined {
-		return model ? this.config.models[modelKey(model)] : undefined;
+		if (!model) return undefined;
+		return this.config.models[modelKey(model)] ?? deriveModelProfile(model);
 	}
 
 	/** Whether a model is configured for fast mode and reached through an API that can ask for it. */
@@ -122,7 +168,7 @@ export function savedContextProfile(
 		};
 		if (
 			entry.type === "custom" &&
-			entry.customType === ENTRY_TYPE &&
+			(entry.customType === ENTRY_TYPE || entry.customType === LEGACY_ENTRY_TYPE) &&
 			entry.data?.model === key &&
 			typeof entry.data.profile === "string" &&
 			// A profile removed from the config since it was written must not

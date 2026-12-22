@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { type Config, mergeConfig } from "../src/model-profile/config.ts";
+import { type Config, mergeConfig } from "../src/llm-gateway/config.ts";
 import {
 	DEFAULT_FAST_COST_MULTIPLIER,
 	setFastMode,
 	settleFastResponse,
 	withFastPath,
-} from "../src/model-profile/fast.ts";
-import { State, baseStatus } from "../src/model-profile/state.ts";
-import type { AnyModel } from "../src/model-profile/state.ts";
+} from "../src/llm-gateway/fast.ts";
+import { State, baseStatus, deriveModelProfile } from "../src/llm-gateway/state.ts";
+import type { AnyModel } from "../src/llm-gateway/state.ts";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const base: Config = {
@@ -98,6 +98,76 @@ describe("config", () => {
 
 	it("rejects an entry that configures nothing", () => {
 		expect(() => mergeConfig(base, { models: { "p/m": { fast: false } } })).toThrow(/must define "context"/);
+	});
+});
+
+describe("derived profiles", () => {
+	const tiered = {
+		provider: "llm-gateway",
+		id: "opencode/minimax-m3",
+		api: "openai-completions",
+		contextWindow: 1_000_000,
+		cost: {
+			input: 0.3,
+			output: 1.2,
+			cacheRead: 0.06,
+			cacheWrite: 0.3,
+			tiers: [
+				{
+					inputTokensAbove: 512_000,
+					input: 0.6,
+					output: 2.4,
+					cacheRead: 0.12,
+					cacheWrite: 0.6,
+				},
+				// A threshold at or above the window has no profile to switch to.
+				{
+					inputTokensAbove: 1_000_000,
+					input: 1,
+					output: 2,
+					cacheRead: 1,
+					cacheWrite: 1,
+				},
+			],
+		},
+		serviceTiers: ["default", "priority"],
+	} as unknown as AnyModel;
+
+	it("derives context profiles from price breaks and fast mode from service tiers", () => {
+		expect(deriveModelProfile(tiered)).toEqual({
+			context: { "512k": 512_000, full: 1_000_000 },
+			defaultContext: "512k",
+			fast: true,
+		});
+	});
+
+	it("works without a config entry", () => {
+		const state = new State(config);
+		const { ctx } = context(tiered);
+		expect(state.configFor(tiered)?.context).toEqual({ "512k": 512_000, full: 1_000_000 });
+		expect(setFastMode(state, ctx, true)).toBe(true);
+		expect(state.fastApplies(tiered)).toBe(true);
+	});
+
+	it("returns nothing for flat-priced models without a priority tier", () => {
+		expect(deriveModelProfile(model("llm-gateway", "opencode/glm-5.4"))).toBeUndefined();
+	});
+
+	it("keeps explicit config ahead of derived metadata", () => {
+		const explicit = model("llm-gateway", "opencode/minimax-m3");
+		explicit.contextWindow = 1_000_000;
+		const state = new State(
+			mergeConfig(base, {
+				models: {
+					"llm-gateway/opencode/minimax-m3": { context: { short: 200_000, full: 1_000_000 }, fast: false },
+				},
+			}),
+		);
+		expect(state.configFor(explicit)).toEqual({
+			context: { short: 200_000, full: 1_000_000 },
+			defaultContext: "short",
+			fast: false,
+		});
 	});
 });
 

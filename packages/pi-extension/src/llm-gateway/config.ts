@@ -1,8 +1,9 @@
 /**
- * Configuration loading and validation for the model-profile extension.
+ * Configuration loading and validation for the llm-gateway extension's model
+ * profiles.
  *
- * Two files are merged, global first: `${agentDir}/model-profile.json` and,
- * only for trusted projects, `${cwd}/${CONFIG_DIR_NAME}/model-profile.json`.
+ * Two files are merged, global first: `${agentDir}/llm-gateway.json` and,
+ * only for trusted projects, `${cwd}/${CONFIG_DIR_NAME}/llm-gateway.json`.
  * Shortcuts are read from the global file alone — pi registers shortcuts
  * before it resolves project trust, so honouring a project-local binding
  * would let an untrusted checkout claim a keybinding.
@@ -13,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { KeyId } from "@earendil-works/pi-tui";
 
-export const CONFIG_FILE_NAME = "model-profile.json";
+export const CONFIG_FILE_NAME = "llm-gateway.json";
 
 /** Pi's own fallback when `compaction.reserveTokens` is unset. */
 export const FALLBACK_RESERVE_TOKENS = 16_384;
