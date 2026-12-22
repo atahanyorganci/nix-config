@@ -70,7 +70,7 @@
       # agent gateway on mars; jupiter is authorised as an `Agent` peer.
       agentNetwork = {
         enable = true;
-        model = "claude-code/claude-opus-5-5";
+        model = "claude-code/claude-opus-5-6";
         effort = "medium";
       };
       environmentFiles = [config.sops.secrets."hermes/env".path];

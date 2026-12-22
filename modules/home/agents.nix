@@ -116,7 +116,7 @@ in {
         enable = true;
         settings = {
           defaultProvider = "llm-gateway";
-          defaultModel = "claude-code/claude-opus-5-5";
+          defaultModel = "claude-code/claude-opus-5-6";
           defaultThinkingLevel = "high";
           quietStartup = true;
           tuiMode = "regular";

@@ -114,117 +114,25 @@ in {
 
   config.flake.agentGateway.models = [
     {
-      id = "codex/gpt-6-astra";
-      name = "GPT-6-Astra";
-      contextWindow = 1050000;
+      id = "claude-code/claude-fable-5-2";
+      name = "Claude Fable 5.2";
+      contextWindow = 1000000;
       maxTokens = 128000;
       efforts = lib.remove "none" allEfforts;
       fast = true;
       cost = {
-        input = 10;
-        output = 50;
-        cacheRead = 1;
-        cacheWrite = 12.5;
-        tiers = [
-          {
-            inputTokensAbove = 272000;
-            input = 20;
-            output = 75;
-            cacheRead = 2;
-            cacheWrite = 25;
-          }
-        ];
-      };
-    }
-    {
-      id = "codex/gpt-6.1-sol";
-      name = "GPT-6.1-Sol";
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      efforts = lib.remove "none" allEfforts;
-      fast = true;
-      cost = {
-        input = 2;
-        output = 10;
-        cacheRead = 0.1;
-        cacheWrite = 2.5;
-        tiers = [
-          {
-            inputTokensAbove = 272000;
-            input = 4;
-            output = 15;
-            cacheRead = 0.2;
-            cacheWrite = 5;
-          }
-        ];
-      };
-    }
-    {
-      id = "codex/gpt-5.6-terra";
-      name = "GPT-5.6-Terra";
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      efforts = allEfforts;
-      fast = true;
-      cost = {
-        input = 2;
-        output = 12;
+        input = 8;
+        output = 40;
         cacheRead = 0.2;
-        cacheWrite = 2.5;
-        tiers = [
-          {
-            inputTokensAbove = 272000;
-            input = 4;
-            output = 18;
-            cacheRead = 0.4;
-            cacheWrite = 5;
-          }
-        ];
+        cacheWrite = 10;
       };
     }
     {
-      id = "codex/gpt-6-luna";
-      name = "GPT-6-Luna";
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      efforts = allEfforts;
-      fast = true;
-      cost = {
-        input = 0.1;
-        output = 0.5;
-        cacheRead = 0.01;
-        cacheWrite = 0.125;
-        tiers = [
-          {
-            inputTokensAbove = 272000;
-            input = 0.2;
-            output = 0.75;
-            cacheRead = 0.02;
-            cacheWrite = 0.25;
-          }
-        ];
-      };
-    }
-    {
-      id = "claude-code/claude-fable-5-1";
-      name = "Claude Fable 5.1";
+      id = "claude-code/claude-opus-5-6";
+      name = "Claude Opus 5.6";
       contextWindow = 1000000;
       maxTokens = 128000;
       efforts = lib.remove "none" allEfforts;
-      cost = {
-        input = 10;
-        output = 50;
-        cacheRead = 0.25;
-        cacheWrite = 12.5;
-      };
-    }
-    {
-      id = "claude-code/claude-opus-5-5";
-      name = "Claude Opus 5.5";
-      contextWindow = 1000000;
-      maxTokens = 128000;
-      efforts = lib.remove "none" allEfforts;
-      fast = true;
       cost = {
         input = 4;
         output = 20;
@@ -233,8 +141,8 @@ in {
       };
     }
     {
-      id = "claude-code/claude-sonnet-5-5";
-      name = "Claude Sonnet 5.5";
+      id = "claude-code/claude-sonnet-5-6";
+      name = "Claude Sonnet 5.6";
       contextWindow = 1000000;
       maxTokens = 128000;
       efforts = lib.remove "none" allEfforts;
@@ -267,6 +175,56 @@ in {
       };
     }
     {
+      id = "opencode/kimi-k3.1-pro";
+      name = "Kimi K3.1 Pro";
+      contextWindow = 1048576;
+      maxTokens = 131072;
+      efforts = ["low" "high" "max"];
+      cost = {
+        input = 2;
+        output = 10;
+        cacheRead = 0.2;
+        cacheWrite = 2;
+      };
+    }
+    {
+      id = "opencode/qwen4-max";
+      name = "Qwen4 Max";
+      contextWindow = 1000000;
+      maxTokens = 262144;
+      efforts = ["low" "high" "xhigh"];
+      cost = {
+        input = 1.5;
+        output = 4.5;
+        cacheRead = 0.075;
+        cacheWrite = 1.875;
+      };
+    }
+    {
+      id = "opencode/glm-5.4";
+      name = "GLM-5.4";
+      contextWindow = 1000000;
+      maxTokens = 131072;
+      efforts = ["low" "high" "max"];
+      cost = {
+        input = 1.4;
+        output = 4.4;
+        cacheRead = 0.26;
+      };
+    }
+    {
+      id = "opencode/minimax-m4";
+      name = "MiniMax M4";
+      contextWindow = 1000000;
+      maxTokens = 262144;
+      efforts = ["low" "medium" "high" "xhigh" "max"];
+      cost = {
+        input = 0.8;
+        output = 3.1;
+        cacheRead = 0.05;
+      };
+    }
+    {
       id = "opencode/mimo-v2.6-pro";
       name = "MiMo-V2.6-Pro";
       contextWindow = 1048576;
@@ -276,68 +234,6 @@ in {
         input = 0.435;
         output = 0.87;
         cacheRead = 0.003625;
-      };
-    }
-    {
-      id = "opencode/qwen3.8-max";
-      name = "Qwen3.8 Max";
-      contextWindow = 1000000;
-      maxTokens = 131072;
-      efforts = ["low" "medium" "xhigh"];
-      cost = {
-        input = 2;
-        output = 6;
-        cacheRead = 0.25;
-        cacheWrite = 2.5;
-      };
-    }
-    {
-      id = "opencode/muse-spark-1.3-contributor";
-      name = "Muse Spark 1.3 Contributor";
-      contextWindow = 1048576;
-      maxTokens = 131072;
-      efforts = ["low" "medium" "high" "xhigh"];
-      cost = {
-        input = 0.1;
-        output = 0.2;
-        cacheRead = 0.002;
-      };
-    }
-    {
-      id = "opencode/glm-5.3";
-      name = "GLM-5.3";
-      contextWindow = 1000000;
-      maxTokens = 131072;
-      efforts = ["low" "high" "max"];
-      image = false;
-      cost = {
-        input = 1.4;
-        output = 4.4;
-        cacheRead = 0.26;
-      };
-    }
-    {
-      id = "opencode/kimi-k3";
-      name = "Kimi K3";
-      contextWindow = 1048576;
-      maxTokens = 131072;
-      efforts = ["max"];
-      cost = {
-        input = 3;
-        output = 15;
-        cacheRead = 0.3;
-      };
-    }
-    {
-      id = "opencode/deepseek-v4.1-flash";
-      name = "DeepSeek V4.1 Flash";
-      contextWindow = 1000000;
-      maxTokens = 384000;
-      efforts = ["low" "high" "max"];
-      cost = {
-        input = 0.15;
-        output = 0.6;
-        cacheRead = 0.003;
       };
     }
     {
@@ -353,35 +249,162 @@ in {
       };
     }
     {
-      id = "opencode/longcat-2.5-preview-free";
-      name = "LongCat 2.5 Preview Free";
+      id = "opencode/gpt-6-luna";
+      name = "GPT-6 Luna";
+      contextWindow = 1050000;
+      maxTokens = 128000;
+      efforts = allEfforts;
+      cost = {
+        input = 0.1;
+        output = 0.5;
+        cacheRead = 0.01;
+        cacheWrite = 0.125;
+        tiers = [
+          {
+            inputTokensAbove = 272000;
+            input = 0.2;
+            output = 0.75;
+            cacheRead = 0.02;
+            cacheWrite = 0.25;
+          }
+        ];
+      };
+    }
+    {
+      id = "opencode/deepseek-v4.1-flash";
+      name = "DeepSeek V4.1 Flash";
       contextWindow = 1000000;
-      maxTokens = 131072;
+      maxTokens = 384000;
+      efforts = ["low" "high" "max"];
+      cost = {
+        input = 0.15;
+        output = 0.6;
+        cacheRead = 0.003;
+      };
+    }
+    {
+      id = "opencode/deepseek-v4.1-flash-fast";
+      name = "DeepSeek V4.1 Flash 1214 Fast";
+      contextWindow = 1000000;
+      maxTokens = 384000;
+      efforts = ["low" "high" "max"];
+      cost = {
+        input = 0.3;
+        output = 1.2;
+        cacheRead = 0.006;
+      };
+    }
+    {
+      id = "opencode/hy4";
+      name = "Hy4";
+      contextWindow = 1048576;
+      maxTokens = 65536;
+      efforts = ["none" "high"];
+      cost = {
+        input = 0.834;
+        output = 2.501;
+        cacheRead = 0.042;
+      };
+    }
+    {
+      id = "opencode/hy4-flash";
+      name = "Hy4 flash";
+      contextWindow = 1048576;
+      maxTokens = 65536;
+      efforts = ["none" "high"];
+      cost = {
+        input = 0.07;
+        output = 0.281;
+        cacheRead = 0.003;
+      };
+    }
+    {
+      id = "opencode/grok-4.7";
+      name = "Grok 4.7";
+      contextWindow = 500000;
+      maxTokens = 500000;
+      efforts = ["low" "medium" "high" "xhigh"];
+      cost = {
+        input = 2;
+        output = 6;
+        cacheRead = 0.5;
+        tiers = [
+          {
+            inputTokensAbove = 200000;
+            input = 4;
+            output = 12;
+            cacheRead = 1;
+          }
+        ];
+      };
+    }
+    {
+      id = "opencode/step-5";
+      name = "Step 5";
+      contextWindow = 1000000;
+      maxTokens = 65536;
+      efforts = ["low" "medium" "high" "xhigh" "max"];
+      cost = {
+        input = 1;
+        output = 2.7;
+        cacheRead = 0.1;
+      };
+    }
+    {
+      id = "opencode/longcat-2.5";
+      name = "LongCat-2.5";
+      contextWindow = 1000000;
+      maxTokens = 262144;
       # Thinking is an on/off toggle rather than an effort scale.
       efforts = ["none" "high"];
       cost = {
-        input = 0;
-        output = 0;
+        input = 0.3;
+        output = 1.2;
+        cacheRead = 0.006;
+        cacheWrite = 0;
       };
     }
     {
-      id = "opencode/minimax-m3.1-flash-free";
-      name = "MiniMax M3.1 Flash Free";
-      contextWindow = 1000000;
-      maxTokens = 512000;
+      id = "opencode/muse-ember-1.1";
+      name = "Muse Ember 1.1";
+      contextWindow = 1048576;
+      maxTokens = 270000;
       efforts = ["low" "medium" "high" "xhigh" "max"];
       cost = {
-        input = 0;
-        output = 0;
+        input = 0.07;
+        output = 0.35;
+        cacheRead = 0.002;
       };
     }
     {
-      id = "opencode/beam-free";
-      name = "Beam Free";
+      id = "opencode/beam-contributor";
+      name = "Beam Contributor";
       contextWindow = 1048576;
       maxTokens = 131072;
       efforts = ["low" "medium" "high" "xhigh" "max"];
       image = false;
+      cost = {
+        input = 0;
+        output = 0;
+      };
+    }
+    {
+      id = "opencode/iceman-contributor-free";
+      name = "Iceman Contributor Free";
+      contextWindow = 1048576;
+      maxTokens = 131072;
+      image = false;
+      cost = {
+        input = 0;
+        output = 0;
+      };
+    }
+    {
+      id = "opencode/subq-savant-1.4-free";
+      name = "SubQ Savant 1.4 Free";
+      contextWindow = 4194304;
+      maxTokens = 4194304;
+      efforts = ["low" "high" "max"];
       cost = {
         input = 0;
         output = 0;

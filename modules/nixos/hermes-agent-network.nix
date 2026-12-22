@@ -98,7 +98,7 @@ in {
 
       model = lib.mkOption {
         type = lib.types.str;
-        default = "codex/gpt-6-luna";
+        default = "claude-code/claude-sonnet-5-6";
         description = "Model Hermes uses by default; one of the models the endpoint offers.";
       };
 
