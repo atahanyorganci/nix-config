@@ -1,9 +1,9 @@
+import * as AWS from "@alchemy.run/aws";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as Doppler from "@alchemy.run/doppler";
+import * as Hetzner from "@alchemy.run/hetzner";
 import * as NetBird from "@yorganci/netbird-alchemy";
-import * as AWS from "alchemy/AWS";
-import * as Cloudflare from "alchemy/Cloudflare";
 import * as Command from "alchemy/Command";
-import * as Doppler from "alchemy/Doppler";
-import * as Hetzner from "alchemy/Hetzner";
 import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -165,7 +165,7 @@ export default NetbirdServerStack.make(
 		const smtp = yield* Ses.smtpRelay({
 			domain: infra.mailDomain,
 			zoneId: zone.zoneId,
-			region: yield* yield* AWS.Region,
+			region: yield* (yield* AWS.Region).pipe(Effect.orDie),
 			// Until SES grants production access: verified addresses only.
 			sandboxRecipients: [me.email],
 		});

@@ -1,6 +1,6 @@
+import * as Docker from "@alchemy.run/docker";
+import * as Test from "@alchemy.run/test/Vitest";
 import * as Alchemy from "alchemy";
-import * as Docker from "alchemy/Docker";
-import * as Test from "alchemy/Test/Vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

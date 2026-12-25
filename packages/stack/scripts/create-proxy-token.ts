@@ -8,6 +8,7 @@ import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
+import * as Redacted from "effect/Redacted";
 
 const PROXY_TOKEN_EXPIRES_IN_SECONDS = 365 * 86_400;
 
@@ -34,7 +35,7 @@ const createProxyToken = Command.make("create-proxy-token", {
 					expires_in: PROXY_TOKEN_EXPIRES_IN_SECONDS,
 				}).pipe(Effect.provide(netbirdApi));
 
-				yield* Console.log(`${name}\t${token.plain_token}`);
+				yield* Console.log(`${name}\t${Redacted.value(token.plain_token)}`);
 			}
 		}),
 	),

@@ -376,7 +376,7 @@ const createAutomation = ({
 			name: user.name,
 			tokenId: key.personal_access_token.id,
 			tokenName: key.personal_access_token.name,
-			token: Redacted.make(key.plain_token),
+			token: key.plain_token,
 			expirationDate: key.personal_access_token.expiration_date,
 		} satisfies SetupAutomationAttributes;
 	}).pipe(Effect.provideService(Credentials, Effect.succeed({ apiToken: ownerToken, managementUrl: apiBaseUrl })));

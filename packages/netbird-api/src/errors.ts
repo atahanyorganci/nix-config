@@ -25,16 +25,8 @@ export {
 	API_ERRORS,
 } from "@distilled.cloud/core/errors";
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS } from "@distilled.cloud/core/errors";
 import * as Schema from "effect/Schema";
-import type {
-	BadRequest as CoreBadRequest,
-	Conflict as CoreConflict,
-	DefaultErrors as CoreDefaultErrors,
-	Forbidden as CoreForbidden,
-	Locked as CoreLocked,
-	NotFound as CoreNotFound,
-	UnprocessableEntity as CoreUnprocessableEntity,
-} from "@distilled.cloud/core/errors";
 
 /** A failed response whose HTTP status has no mapped error class. */
 export class UnknownNetbirdError extends Schema.TaggedError<UnknownNetbirdError>()("UnknownNetbirdError", {
@@ -49,19 +41,10 @@ export class NetbirdParseError extends Schema.TaggedError<NetbirdParseError>()("
 	cause: Schema.Unknown,
 }).pipe(Category.withParseError) {}
 
-export type ClientErrors = UnknownNetbirdError | NetbirdParseError;
-
 /**
- * Errors any NetBird operation may surface. Every operation carries the whole
+ * Errors declared on the NetBird service. Every operation carries the whole
  * set: a self-hosted server answers with statuses the OpenAPI document does
  * not declare per operation, so the error channel says so up front.
  */
-export type DefaultErrors =
-	| CoreDefaultErrors
-	| CoreBadRequest
-	| CoreForbidden
-	| CoreNotFound
-	| CoreConflict
-	| CoreUnprocessableEntity
-	| CoreLocked
-	| ClientErrors;
+export const NetbirdServiceErrors = API_ERRORS;
+export type NetbirdServiceError = InstanceType<(typeof NetbirdServiceErrors)[number]>;

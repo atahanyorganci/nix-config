@@ -1,6 +1,6 @@
-import * as IAM from "alchemy/AWS/IAM";
-import * as SES from "alchemy/AWS/SES";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as IAM from "@alchemy.run/aws/IAM";
+import * as SES from "@alchemy.run/aws/SES";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Namespace from "alchemy/Namespace";
 import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";

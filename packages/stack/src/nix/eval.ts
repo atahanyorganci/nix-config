@@ -1,6 +1,5 @@
-import * as Crypto from "effect/Crypto";
+import { Digest } from "effect/crypto";
 import * as Effect from "effect/Effect";
-import { Hex } from "effect/encoding";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Schema from "effect/Schema";
@@ -43,7 +42,6 @@ export const evalHash = (flakeRoot: string, attr: string) => nixEval(flakeRoot, 
 /** Matches {@link evalHash} for the output of {@link evalJson}. */
 export const hashJson = (json: string) =>
 	Effect.gen(function* () {
-		const crypto = yield* Crypto.Crypto;
-		const digest = yield* crypto.digest("SHA-256", new TextEncoder().encode(json));
-		return Hex.encode(digest);
+		const digest = yield* Digest.Digest;
+		return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(json));
 	});

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { convertOpenApiToSmithy } from "@distilled.cloud/core/codegen/openapi";
-import { applyOperation, isStaleTargetError, type PatchFile } from "@distilled.cloud/core/json-patch";
+import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
+import { convertOpenApiToSmithy } from "@distilled.cloud/dev/codegen/openapi";
+import { applyOperation, isStaleTargetError, type PatchFile } from "@distilled.cloud/dev/json-patch";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,14 +99,15 @@ if (untagged.length > 0) {
 }
 
 // ---- 4. Convert each bucket ---------------------------------------------
-fs.rmSync(outDir, { recursive: true, force: true });
-fs.mkdirSync(outDir, { recursive: true });
+// Written to disk when this script runs on its own, and kept in memory when
+// scripts/generate.ts runs it.
+clearModels(outDir);
 
 /**
  * NetBird declares its failure statuses per operation. Map each to the
  * shared error class of that name (all exported from src/errors.ts) so the
  * generated operations carry typed errors. Statuses outside the table ride
- * NetbirdOpError through the protocol's status map at runtime.
+ * NetbirdOpError through the errors declared on the service.
  */
 const statusToErrorClass = {
 	400: "BadRequest",
@@ -132,6 +134,8 @@ for (const slug of [...tagBuckets.keys()].sort()) {
 		namespace: `io.netbird.${slug}`,
 		serviceName: toPascal(slug),
 		skipDeprecated: true,
+		// Keep the spec's `accountsGet` rather than deriving `listAccounts`.
+		operationNaming: "as-is",
 		statusToErrorClass,
 	});
 	const operations = Object.entries<any>(model.shapes).filter(([, shape]) => shape.type === "operation");
@@ -139,7 +143,7 @@ for (const slug of [...tagBuckets.keys()].sort()) {
 		emptyBuckets.push(slug);
 		continue;
 	}
-	fs.writeFileSync(path.join(outDir, `${slug}.json`), `${JSON.stringify(model, null, 2)}\n`);
+	writeModel(path.join(outDir, `${slug}.json`), model);
 	written++;
 	totalOps += operations.length;
 }

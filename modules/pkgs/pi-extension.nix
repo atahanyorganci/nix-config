@@ -66,7 +66,7 @@
           inherit (finalAttrs) pname version src;
           pnpm = final.pnpm_11;
           fetcherVersion = 4;
-          hash = "sha256-E2uf/oGXE6Rf0XYtzx72XLuZ+oQvV0ENl/50uCgZ32o=";
+          hash = "sha256-JD5JIs7nvVI9S3keJ6bhNV3eQ9eMd1MkqfiLACBXUh0=";
         };
 
         pnpmWorkspaces = [

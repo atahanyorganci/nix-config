@@ -7,7 +7,7 @@
  *         by scripts/convert.ts)
  * Output: src/services/<tag>.ts + src/services/index.ts
  *
- * The smithy→SDK compiler lives in `@distilled.cloud/core/codegen`; this file
+ * The smithy→SDK compiler lives in `@distilled.cloud/dev/codegen`; this file
  * is NetBird's provider spec: nullable members, bare-array responses,
  * sensitive strings redacted on the way out, passthrough unions, and the
  * protocol/retry/error names of the hand-written runtime in src/.
@@ -16,10 +16,10 @@
  * and dashboard. Module files are named after the tag slug (`setup_keys.ts`)
  * while the barrel exports them camelCased (`Services.setupKeys`).
  */
-import { runGeneratorCli } from "@distilled.cloud/core/codegen/cli";
-import { ERROR_MATCHERS_TRAIT, NULLABLE_TRAIT, RAW_RESPONSE_TRAIT } from "@distilled.cloud/core/codegen/openapi";
+import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
+import { ERROR_MATCHERS_TRAIT, NULLABLE_TRAIT, RAW_RESPONSE_TRAIT } from "@distilled.cloud/dev/codegen/openapi";
 import { fileURLToPath } from "node:url";
-import type { SdkSpec } from "@distilled.cloud/core/codegen/generator";
+import type { SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
@@ -68,7 +68,10 @@ const spec: SdkSpec = {
 	operationDecl: {
 		contextType: "NetbirdOpContext",
 		commonErrorType: "NetbirdOpError",
-		commonErrorClasses: ["UnknownNetbirdError"],
+		// A self-hosted server answers with statuses the OpenAPI document does not
+		// declare per operation. The protocol only maps a status to a class that is
+		// declared, so declare them all on the service.
+		serviceErrors: "NetbirdServiceErrors",
 		protocol: "NetbirdProtocol",
 		retry: "Retry.Retry",
 	},
@@ -77,18 +80,19 @@ const spec: SdkSpec = {
 	// read-only, look up map values without `undefined`, and match enums as
 	// closed unions, so the emitted TS surface is normalized to that shape:
 	//   - `Array<T>` list aliases become `ReadonlyArray<T>`
-	//   - map value types drop the trailing `| undefined`
+	//   - optional members and map value types drop the trailing `| undefined`
 	//   - open enums (`Enum | (string & {})`) become the closed literal union
 	// `effect/Redacted` is only referenced by modules with sensitive members.
 	postProcess: code => {
 		let out = code
 			.replace(/^export type (\w+) = Array<(.+)>;$/gm, "export type $1 = ReadonlyArray<$2>;")
+			.replace(/^(\s+(?:\w+|"[^"]+")\?: .+) \| undefined;$/gm, "$1;")
 			.replace(/\[key: string\]: ([^;{}]+?) \| undefined(;| \})/g, "[key: string]: $1$2")
 			.replace(/ \| \(string & \{\}\)/g, "");
 		if (out.includes("Redacted.Redacted<")) {
 			out = out.replace(
-				`import * as S from "@distilled.cloud/core/schema";`,
-				`import * as S from "@distilled.cloud/core/schema";\nimport * as Redacted from "effect/Redacted";`,
+				`import * as S from "@distilled.cloud/core/schema-lite";`,
+				`import * as S from "@distilled.cloud/core/schema-lite";\nimport * as Redacted from "effect/Redacted";`,
 			);
 		}
 		return out;
@@ -97,6 +101,7 @@ const spec: SdkSpec = {
 
 runGeneratorCli({
 	description: "Generate the NetBird Effect SDK from the Smithy models",
+	convert: () => import("./convert.ts"),
 	root: fileURLToPath(new URL("..", import.meta.url)),
 	// The RFC-6902 patch chain in patches/*.patch.json applies to the OpenAPI
 	// document in scripts/convert.ts, never to the Smithy models.

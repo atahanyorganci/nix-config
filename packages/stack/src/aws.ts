@@ -1,4 +1,4 @@
-import * as EC2 from "alchemy/AWS/EC2";
+import * as EC2 from "@alchemy.run/aws/EC2";
 import * as Namespace from "alchemy/Namespace";
 import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";

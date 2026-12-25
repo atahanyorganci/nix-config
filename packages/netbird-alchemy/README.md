@@ -134,7 +134,7 @@ yield *
 
 ## Tests
 
-Integration tests use `alchemy/Test/Vitest` with an Alchemy Docker fixture:
+Integration tests use `@alchemy.run/test/Vitest` with an Alchemy Docker fixture:
 
 1. `beforeAll` deploys `netbirdio/netbird-server:0.80.0` (fresh volume + bind-mounted config)
 2. Bootstrap a PAT via `POST /api/setup`

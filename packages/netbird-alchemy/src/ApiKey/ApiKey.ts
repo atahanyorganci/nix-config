@@ -238,7 +238,7 @@ const toAttributes = (userId: string, token: ApiToken, previous?: Redacted.Redac
 const toAttributesFromCreate = (
 	userId: string,
 	created: {
-		plain_token: string;
+		plain_token: Redacted.Redacted<string>;
 		personal_access_token: ApiToken;
 	},
 ): ApiKeyAttributes => {
@@ -247,7 +247,7 @@ const toAttributesFromCreate = (
 		tokenId: token.id,
 		userId,
 		name: token.name,
-		token: Redacted.make(created.plain_token),
+		token: created.plain_token,
 		expirationDate: token.expiration_date,
 		createdAt: token.created_at,
 		createdBy: token.created_by,

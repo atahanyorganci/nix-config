@@ -15,30 +15,43 @@ allowBuilds:
   workerd: false
 overrides:
   # `@effect/platform-node` depends on `@effect/platform-node-shared` with a
-  # floating `^4.0.0`, which can resolve to a build that needs a newer
+  # floating `^4.2.2`, which can resolve to a build that needs a newer
   # `effect` than the catalog pins. Pin it so the two stay in step.
-  "@effect/platform-node-shared": "4.0.0"
+  "@effect/platform-node-shared": "4.2.2"
 catalog:
   # Cobalt is consumed as a library rather than as a service: its extractors are
   # called in process, and it is patched so it bundles (see patchedDependencies).
   # Pinned to a rev because `api/` has no published release and its internal
   # layout is not covered by `exports`.
   "@imput/cobalt-api": "github:imputnet/cobalt#path:/api&a636575b09de1fc55d9b8cd98cac88f5f2f16b42"
-  "@distilled.cloud/core": "1.0.0-rc.13"
-  # The client Alchemy's PlanetScale provider uses, at its version, so one copy
+  # Alchemy's providers are separate packages, released together with `alchemy`
+  # and pinned to its exact version.
+  "@alchemy.run/aws": "2.0.0-beta.88"
+  "@alchemy.run/axiom": "2.0.0-beta.88"
+  "@alchemy.run/cloudflare": "2.0.0-beta.88"
+  "@alchemy.run/docker": "2.0.0-beta.88"
+  "@alchemy.run/doppler": "2.0.0-beta.88"
+  "@alchemy.run/hetzner": "2.0.0-beta.88"
+  "@alchemy.run/planetscale": "2.0.0-beta.88"
+  "@alchemy.run/test": "2.0.0-beta.88"
+  # The clients Alchemy's providers use, at their version, so one copy of each
   # is installed rather than two.
-  "@distilled.cloud/planetscale": "1.0.0-rc.13"
+  "@distilled.cloud/core": "1.0.0-rc.23"
+  # Code generator for `netbird-api`, first published at this version. It is only
+  # run by `pnpm run generate`; the generated client uses the core pinned above.
+  "@distilled.cloud/dev": "1.0.0-rc.25"
+  "@distilled.cloud/planetscale": "1.0.0-rc.23"
   "@earendil-works/pi-ai": "1.0.2"
   "@earendil-works/pi-coding-agent": "1.0.2"
   "@earendil-works/pi-tui": "1.0.2"
-  "@effect/language-service": "0.87.3"
-  "@effect/platform-node": "4.0.0"
-  "@effect/platform-node-shared": "4.0.0"
-  "@effect/vitest": "4.0.0"
+  "@effect/language-service": "0.87.5"
+  "@effect/platform-node": "4.2.2"
+  "@effect/platform-node-shared": "4.2.2"
+  "@effect/vitest": "4.2.2"
   "@types/node": "^24.10.1"
   "@types/pg": "^8.23.1"
-  "alchemy": "2.0.0-beta.80"
-  "effect": "4.0.0"
+  "alchemy": "2.0.0-beta.88"
+  "effect": "4.2.2"
   "oxfmt": "^0.51.0"
   "oxlint": "^1.66.0"
   "oxlint-tsgolint": "^0.23.0"
@@ -57,32 +70,11 @@ catalog:
   # DOM implementation that nothing shares.
   "linkedom": "^0.18.13"
   "unpdf": "^1.8.1"
-  # 5.x is required by `@effect/vitest` 4.0.0 (`vitest >=5.0.0 <6.0.0`).
-  "vitest": "^5.0.3"
+  # `@alchemy.run/test` requires `vitest ^5.0.4`.
+  "vitest": "^5.0.4"
 patchedDependencies:
   "@imput/cobalt-api@11.7.1": patches/@imput__cobalt-api@11.7.1.patch
   # Adds `blockDeviceMappings` to `EC2.Instance`, so Saturn's root volume is
   # sized at launch instead of grown through raw EC2 calls afterwards. Drop it
   # once Alchemy ships the option.
-  "alchemy@2.0.0-beta.80": patches/alchemy@2.0.0-beta.80.patch
-minimumReleaseAgeExclude:
-  - "@alchemy.run/cloudflare-runtime@2.0.0-beta.80"
-  - "@alchemy.run/floci@2.0.0-beta.80"
-  - "@alchemy.run/node-utils@2.0.0-beta.80"
-  - "@distilled.cloud/acme@1.0.0-rc.13"
-  - "@distilled.cloud/aws@1.0.0-rc.13"
-  - "@distilled.cloud/axiom@1.0.0-rc.13"
-  - "@distilled.cloud/cloudflare@1.0.0-rc.13"
-  - "@distilled.cloud/core@1.0.0-rc.13"
-  - "@distilled.cloud/doppler@1.0.0-rc.13"
-  - "@distilled.cloud/fly-io@1.0.0-rc.13"
-  - "@distilled.cloud/gcp@1.0.0-rc.13"
-  - "@distilled.cloud/hetzner@1.0.0-rc.13"
-  - "@distilled.cloud/infisical@1.0.0-rc.13"
-  - "@distilled.cloud/neon@1.0.0-rc.13"
-  - "@distilled.cloud/planetscale@1.0.0-rc.13"
-  - "@distilled.cloud/prisma@1.0.0-rc.13"
-  - "@distilled.cloud/railway@1.0.0-rc.13"
-  - "@distilled.cloud/stripe@1.0.0-rc.13"
-  - "@distilled.cloud/zerossl@1.0.0-rc.13"
-  - alchemy@2.0.0-beta.80
+  "@alchemy.run/aws@2.0.0-beta.88": patches/@alchemy.run__aws@2.0.0-beta.88.patch

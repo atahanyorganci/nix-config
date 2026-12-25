@@ -24,7 +24,7 @@ import type { ModelCost } from "../agent-network.ts";
  * Queries use the virtual fields by name, so a path that moves is fixed in one
  * place.
  */
-import type * as Axiom from "alchemy/Axiom";
+import type * as Axiom from "@alchemy.run/axiom";
 
 export type Chart = Axiom.DashboardProps["dashboard"]["charts"][number];
 export type Dashboard = Axiom.DashboardProps["dashboard"];

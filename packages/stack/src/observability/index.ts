@@ -15,7 +15,7 @@
  * On top of it, from `catalog.ts`: virtual fields, saved views, three monitors
  * (the plan's limit) emailing the owner, and two dashboards.
  */
-import * as Axiom from "alchemy/Axiom";
+import * as Axiom from "@alchemy.run/axiom";
 import * as Output from "alchemy/Output";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

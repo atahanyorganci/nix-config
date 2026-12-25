@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { NodeCrypto, NodeFileSystem, NodeHttpClient, NodePath, NodeRuntime } from "@effect/platform-node";
-import { Console, Crypto, Effect, FileSystem, Layer, Path } from "effect";
+import { Console, Effect, FileSystem, Layer, Path } from "effect";
+import { Digest } from "effect/crypto";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import * as Yaml from "yaml";
 import pkg from "../package.json" with { type: "json" };
@@ -15,8 +16,6 @@ type Operation = { operationId?: string; parameters?: Parameter[] };
 type Parameter = { name?: string; in?: string; $ref?: string };
 type PathItem = Record<string, unknown> & { parameters?: Parameter[] };
 type OpenApiDoc = { paths?: Record<string, PathItem> };
-
-const toHex = (bytes: Uint8Array) => Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 
 const toPascalSegment = (segment: string): string => {
 	const cleaned = segment.replace(/[{}]/g, "").replace(/[^a-zA-Z0-9]+/g, " ");
@@ -132,7 +131,7 @@ const program = Effect.gen(function* () {
 	const path = yield* Path.Path;
 	const fs = yield* FileSystem.FileSystem;
 	const http = yield* HttpClient.HttpClient;
-	const crypto = yield* Crypto.Crypto;
+	const digest = yield* Digest.Digest;
 
 	const filename = yield* path.fromFileUrl(new URL(import.meta.url));
 	const scriptDir = path.dirname(filename);
@@ -141,8 +140,7 @@ const program = Effect.gen(function* () {
 	const response = yield* http.get(specUrl).pipe(Effect.flatMap(HttpClientResponse.filterStatusOk));
 	const yaml = yield* response.text;
 
-	const digest = yield* crypto.digest("SHA-256", new TextEncoder().encode(yaml));
-	const hash = toHex(digest);
+	const hash = yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(yaml));
 
 	if (hash !== sha256) {
 		return yield* Effect.fail(new Error(`Spec content hash mismatch for ${ref}: expected ${sha256}, got ${hash}`));

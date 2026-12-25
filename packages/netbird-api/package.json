@@ -29,6 +29,7 @@
 		"effect": "catalog:"
 	},
 	"devDependencies": {
+		"@distilled.cloud/dev": "catalog:",
 		"@effect/language-service": "catalog:",
 		"@effect/platform-node": "catalog:",
 		"@yorganci/config": "workspace:*",
@@ -37,6 +38,9 @@
 		"oxlint-tsgolint": "catalog:",
 		"typescript": "catalog:",
 		"yaml": "^2.9.0"
+	},
+	"distilled": {
+		"generatedAt": "2026-12-25"
 	},
 	"spec": {
 		"ref": "v0.80.0",

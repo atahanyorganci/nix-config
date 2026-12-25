@@ -204,7 +204,7 @@ type ApiTarget = {
 };
 
 type ApiAuth = {
-	password_auth?: { enabled: boolean; password: string | Redacted.Redacted<string> };
+	password_auth?: { enabled: boolean; password: Redacted.Redacted<string> };
 	pin_auth?: { enabled: boolean; pin: string };
 	bearer_auth?: { enabled: boolean; distribution_groups?: ReadonlyArray<string> | null };
 	link_auth?: { enabled: boolean };
@@ -346,9 +346,10 @@ const toApiAuth = (auth: ReverseProxyAuth | undefined): ApiAuth | undefined => {
 	if (!auth) return undefined;
 	const result: ApiAuth = {};
 	if (auth.passwordAuth) {
+		const { enabled, password } = auth.passwordAuth;
 		result.password_auth = {
-			enabled: auth.passwordAuth.enabled,
-			password: auth.passwordAuth.password,
+			enabled,
+			password: Redacted.isRedacted(password) ? password : Redacted.make(password),
 		};
 	}
 	if (auth.pinAuth) {
