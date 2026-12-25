@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchGithubPage, hasGhCli, isGithubUrl, matchRoute, rawUrlFor } from "../src/fetch-content/handlers/github.ts";
+import { fetchGithubPage, hasGhCli, isGithubUrl, matchRoute, rawUrlFor } from "../src/lib/sources/github.ts";
 
 /** Routing is pure and offline, so it is tested without touching the API. */
 const kindOf = (pathname: string) => matchRoute(pathname)?.kind ?? null;

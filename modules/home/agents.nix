@@ -42,43 +42,26 @@ in {
         # activations from updating the file. Keep them always visible.
         keybindings."app.thinking.toggle" = [];
 
-        # fetch-content shells out to all four: ImageMagick to validate and
-        # downscale images, poppler to pull figures out of PDFs, gh to read
-        # GitHub through the API instead of its rendered pages, and ffmpeg to
-        # turn the HLS manifests and split video/audio streams that cobalt
-        # resolves into single playable files. Putting them on pi's PATH rather
-        # than depending on the user's profile keeps the extension working
-        # regardless of what is installed globally.
+        # fetch-content shells out to ImageMagick (validate and downscale
+        # images), poppler (PDF figures), gh (GitHub API) and ffmpeg (HLS and
+        # video streams from cobalt). web-search shells out to curl-impersonate's
+        # Firefox profile for DuckDuckGo. Putting them on pi's PATH rather than
+        # depending on the user's profile keeps the extension working regardless
+        # of what is installed globally.
         extraPackages = [
           pkgs.imagemagick
           pkgs.poppler-utils
           pkgs.gh
           pkgs.ffmpeg
+          pkgs.curl-impersonate
         ];
 
         extensions = [
-          # Each bundle is a directory holding a single self-contained
-          # index.js, so they are pointed at individually rather than through
-          # the package's `pi` manifest.
+          # One self-contained bundle registers every feature; its root directory
+          # contains index.js.
           {
-            name = "web-search";
-            src = "${pkgs.yorganci-pi-extension}/web-search";
-          }
-          {
-            name = "fetch-content";
-            src = "${pkgs.yorganci-pi-extension}/fetch-content";
-          }
-          {
-            name = "context7";
-            src = "${pkgs.yorganci-pi-extension}/context7";
-          }
-          {
-            name = "usage";
-            src = "${pkgs.yorganci-pi-extension}/usage";
-          }
-          {
-            name = "llm-gateway";
-            src = "${pkgs.yorganci-pi-extension}/llm-gateway";
+            name = "yorganci";
+            src = "${pkgs.yorganci-pi-extension}";
           }
         ];
       };

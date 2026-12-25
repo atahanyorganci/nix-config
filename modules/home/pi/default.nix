@@ -82,7 +82,7 @@
     #
     # Which of the two `src` is gets decided by the builder, not during
     # evaluation. A `src` inside a derivation's output (such as
-    # `${pkgs.yorganci-pi-extension}/web-search`) would have to be built just
+    # `${pkgs.yorganci-pi-extension}`) would have to be built just
     # to be inspected, making the whole configuration unevaluable on any
     # machine that cannot build for the host's platform: an x86_64-linux host
     # could not even be evaluated from a Mac to deploy it.

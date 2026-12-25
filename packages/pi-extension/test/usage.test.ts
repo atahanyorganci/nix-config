@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatExtras, formatReset, parseReports, parseRows } from "../src/usage/report.ts";
+import { formatAmount, formatExtras, formatReset, parseReports, parseRows } from "../src/tui/usage.ts";
 
 const now = Date.parse("2026-09-24T10:00:00.000Z");
 

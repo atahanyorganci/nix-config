@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BlockedUrlError, fetchRemoteUrl, parseAllowRanges, validateRemoteUrl } from "../src/fetch-content/ssrf.ts";
+import { BlockedUrlError, fetchRemoteUrl, parseAllowRanges, validateRemoteUrl } from "../src/lib/ssrf.ts";
 
 /** Resolve every hostname to fixed addresses, so no test touches real DNS. */
 const lookupAs =

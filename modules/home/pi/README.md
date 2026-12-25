@@ -103,22 +103,22 @@ programs.pi.extensions = [
 ```
 
 Pi finds a directory's entry point through its `package.json` `pi` manifest, or
-failing that an `index.ts` beside it. A directory with neither is not loadable;
+failing that an `index.ts` or `index.js` beside it. A directory with neither is not loadable;
 point `src` at the file itself instead.
 
 ### llm-gateway
 
-`modelProfiles` configures the in-tree `llm-gateway` extension, which registers
-the keyless gateway provider and adds switchable context budgets per model plus
-a session-wide fast-mode toggle. It only writes the configuration; the
-extension still has to be listed in `extensions`:
+`modelProfiles` configures the `llm-gateway` provider of the in-tree extension,
+which adds switchable context budgets per model plus a session-wide fast-mode
+toggle. It only writes the configuration; the extension still has to be listed
+in `extensions`:
 
 ```nix
 programs.pi = {
   extensions = [
     {
-      name = "llm-gateway";
-      src = "${pkgs.yorganci-pi-extension}/llm-gateway";
+      name = "yorganci";
+      src = "${pkgs.yorganci-pi-extension}";
     }
   ];
 
@@ -140,7 +140,7 @@ metadata such as the llm-gateway provider's `serviceTiers`. Unlike the other
 JSON files this one is symlinked rather than copied: it belongs to an extension
 that only ever reads it, so nothing rewrites it at runtime.
 
-See `packages/pi-extension/src/llm-gateway/README.md` for the extension's own
+See `packages/pi-extension/docs/llm-gateway.md` for the extension's own
 behaviour and the file format it accepts.
 
 When `src` is a directory it is copied without `node_modules`, build caches or

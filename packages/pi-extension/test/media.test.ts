@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { headerArgs, mediaKind, mediaResult } from "../src/fetch-content/media.ts";
-import { toContentBlocks } from "../src/fetch-content/render.ts";
-import type { FetchedMedia } from "../src/fetch-content/media.ts";
+import { headerArgs, mediaKind, mediaResult } from "../src/lib/content/media.ts";
+import { toContentBlocks } from "../src/lib/content/result.ts";
+import type { FetchedMedia } from "../src/lib/content/media.ts";
 
 /**
  * Rendering is pure. Downloading is not tested here: it reaches live CDNs and

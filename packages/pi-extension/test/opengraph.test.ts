@@ -6,7 +6,7 @@ import {
 	preferMetadata,
 	prefersMetadata,
 	renderOpenGraph,
-} from "../src/fetch-content/handlers/opengraph.ts";
+} from "../src/lib/content/opengraph.ts";
 
 /** Parsing is pure: a document in, metadata out, with no network involved. */
 const parse = (html: string) => parseOpenGraph(parseHTML(html).document as never);

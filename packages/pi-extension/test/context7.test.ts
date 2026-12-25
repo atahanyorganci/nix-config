@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildSearchUrl, parseResponse, searchDocs } from "../src/context7/client.ts";
-import { context7 } from "../src/context7/context7.ts";
-import { formatResponse, groupByLibrary } from "../src/context7/format.ts";
-import type { SearchResponse } from "../src/context7/client.ts";
+import { buildSearchUrl, parseResponse, searchDocs } from "../src/lib/sources/context7.ts";
+import { formatResponse, groupByLibrary } from "../src/lib/sources/context7.ts";
+import { context7 } from "../src/tools/context7.ts";
+import type { SearchResponse } from "../src/lib/sources/context7.ts";
 
 /** Trimmed from a live `/v3/search?type=json` response for Next.js + OpenAI. */
 const live = {

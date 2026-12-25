@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
-import { identifyImage, normalizeImage } from "../src/fetch-content/image.ts";
+import { identifyImage, normalizeImage } from "../src/lib/content/image.ts";
 
 /**
  * Fixtures are generated with ImageMagick at test time rather than committed,

@@ -4,14 +4,15 @@ import {
 	fetchModelsDevLabs,
 	GATEWAY_COMPAT,
 	GATEWAY_ID,
+	llmGatewayProvider,
 	MODELS_DEV_LABS_URL,
 	resolveModels,
 	toGatewayModel,
 	type GatewayModelInfo,
 	type ModelsDevModel,
 	type ModelsDevProvider,
-} from "../src/llm-gateway/catalog.ts";
-import llmGatewayExtension from "../src/llm-gateway/index.ts";
+} from "../src/providers/llm-gateway.ts";
+import { registerModelProfile } from "../src/tui/model-profile.ts";
 
 const signal = new AbortController().signal;
 const labs = new Map([
@@ -22,7 +23,7 @@ const labs = new Map([
 	["reflection", "Reflection"],
 ]);
 
-function registerExtension() {
+function registerGateway() {
 	let provider: unknown;
 	const commands = new Map<string, unknown>();
 	const shortcuts = new Map<string, unknown>();
@@ -45,7 +46,8 @@ function registerExtension() {
 			commands.set(name, definition);
 		},
 	};
-	llmGatewayExtension(pi as never);
+	pi.registerProvider(llmGatewayProvider);
+	registerModelProfile(pi as never);
 	return { provider, commands, shortcuts, flags, events };
 }
 
@@ -362,7 +364,7 @@ describe("gateway and models.dev resolution", () => {
 	});
 
 	it("registers a keyless provider and persists the refreshed catalogue", async () => {
-		const { provider: registered, commands, shortcuts, flags, events } = registerExtension();
+		const { provider: registered, commands, shortcuts, flags, events } = registerGateway();
 		expect(commands.has("context")).toBe(true);
 		expect(commands.has("fast")).toBe(true);
 		expect(shortcuts.size).toBe(2);
@@ -434,7 +436,7 @@ describe("gateway and models.dev resolution", () => {
 	});
 
 	it("restores the stored catalogue without network access", async () => {
-		const { provider: registered } = registerExtension();
+		const { provider: registered } = registerGateway();
 		const gatewayProvider = registered as {
 			refreshModels?: (context: {
 				stored?: { models: unknown[]; checkedAt: number };

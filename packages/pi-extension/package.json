@@ -9,14 +9,6 @@
 		"dist"
 	],
 	"type": "module",
-	"exports": {
-		"./context7": "./src/context7/index.ts",
-		"./fetch-content": "./src/fetch-content/index.ts",
-		"./llm-gateway": "./src/llm-gateway/index.ts",
-		"./package.json": "./package.json",
-		"./usage": "./src/usage/index.ts",
-		"./web-search": "./src/web-search/index.ts"
-	},
 	"scripts": {
 		"build": "rolldown -c rolldown.config.ts",
 		"check": "tsc --noEmit",
@@ -53,11 +45,7 @@
 	},
 	"pi": {
 		"extensions": [
-			"./dist/context7",
-			"./dist/fetch-content",
-			"./dist/llm-gateway",
-			"./dist/usage",
-			"./dist/web-search"
+			"./dist"
 		]
 	}
 }

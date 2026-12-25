@@ -1,11 +1,11 @@
 {
   flake.overlays.yorganci-pi-extension = final: _prev: {
-    # The workspace's pi extensions, bundled one directory per extension.
+    # The workspace's Pi extension, bundled as one self-contained directory.
     #
-    # Pi resolves nothing but the packages it injects, so each extension is
-    # rolled up into a single file with its imports inlined. That also avoids
-    # shipping a `node_modules` tree, whose symlinks point outside the store
-    # and dangle once copied in.
+    # Pi resolves nothing but the packages it injects, so the extension is
+    # rolled up into a single index.js with its imports inlined. That also
+    # avoids shipping a `node_modules` tree, whose symlinks point outside the
+    # store and dangle once copied in.
     yorganci-pi-extension = let
       pname = "yorganci-pi-extension";
       version = "0.0.0";
@@ -112,26 +112,25 @@
             node -e 'console.log(require("module").builtinModules.filter(m => !m.startsWith("_")).join("|"))'
           )
 
-          for bundle in "$out"/*/index.js; do
-            node --check "$bundle"
+          bundle="$out/index.js"
+          node --check "$bundle"
 
-            # Anchored to an import/export statement, and tolerant of the
-            # space rolldown emits after `from`. Matching the bare `from"..."`
-            # spelling alone finds nothing, and matching any quoted string
-            # reports ordinary literals that merely follow the word `from`.
-            leaked=$(
-              grep -oE '(^|[;}])[[:space:]]*(import|export)[^;]*from ?"[^"]+"' "$bundle" \
-                | grep -oE 'from ?"[^"]+"' \
-                | sed -E 's/^from ?"|"$//g' \
-                | grep -vE "^(@earendil-works/|typebox\$|node:|($builtins)\$)" \
-                || true
-            )
-            if [ -n "$leaked" ]; then
-              echo "error: $bundle imports unbundled packages:" >&2
-              echo "$leaked" >&2
-              exit 1
-            fi
-          done
+          # Anchored to an import/export statement, and tolerant of the space
+          # rolldown emits after `from`. Matching the bare `from"..."` spelling
+          # alone finds nothing, and matching any quoted string reports ordinary
+          # literals that merely follow the word `from`.
+          leaked=$(
+            grep -oE '(^|[;}])[[:space:]]*(import|export)[^;]*from ?"[^"]+"' "$bundle" \
+              | grep -oE 'from ?"[^"]+"' \
+              | sed -E 's/^from ?"|"$//g' \
+              | grep -vE "^(@earendil-works/|typebox\$|node:|($builtins)\$)" \
+              || true
+          )
+          if [ -n "$leaked" ]; then
+            echo "error: $bundle imports unbundled packages:" >&2
+            echo "$leaked" >&2
+            exit 1
+          fi
 
           runHook postInstallCheck
         '';

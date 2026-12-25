@@ -1,6 +1,6 @@
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { collectPageImages } from "../src/fetch-content/page-images.ts";
+import { collectPageImages } from "../src/lib/content/page-images.ts";
 
 const BASE = "https://example.com/articles/one";
 

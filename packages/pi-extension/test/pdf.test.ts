@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { extractPdf } from "../src/fetch-content/pdf.ts";
+import { extractPdf } from "../src/lib/content/pdf.ts";
 import { makePdf } from "./helpers/pdf.ts";
 
 /** Fixtures are written byte by byte, so the suite needs no renderer. */

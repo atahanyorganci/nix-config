@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCobaltUrl } from "../src/fetch-content/cobalt.ts";
+import { isCobaltUrl } from "../src/lib/sources/cobalt.ts";
 
 /**
  * Recognition is pure and offline. Actually resolving a post reaches the live
@@ -69,7 +69,7 @@ describe("result flattening", () => {
 		// Cobalt returns these alongside the URLs because the two only work
 		// together: TikTok's CDN answers 403 without the session cookie its
 		// page handed out, even while the URL signature is still valid.
-		const { toMedia } = await import("../src/fetch-content/cobalt.ts");
+		const { toMedia } = await import("../src/lib/sources/cobalt.ts");
 		const media = toMedia(
 			{ urls: "https://cdn/v.mp4", filename: "v.mp4", headers: { cookie: "tt_chain_token=x" } },
 			"tiktok",
@@ -82,7 +82,7 @@ describe("result flattening", () => {
 		// TikTok's CDN checks the referer and the cookie independently:
 		// either one alone still returns 403. The referer only exists in
 		// cobalt's stream config, which a library consumer has to apply itself.
-		const { toMedia } = await import("../src/fetch-content/cobalt.ts");
+		const { toMedia } = await import("../src/lib/sources/cobalt.ts");
 		const media = toMedia({ urls: "https://cdn/v.mp4", filename: "v.mp4" }, "tiktok");
 		expect(media?.headers.referer).toBe("https://www.tiktok.com/");
 		expect(media?.headers["user-agent"]).toMatch(/Mozilla/);
@@ -91,7 +91,7 @@ describe("result flattening", () => {
 	it("stringifies header values that are objects", async () => {
 		// tiktok returns `cookie` as a Cookie instance with a toString, which
 		// would otherwise be sent literally as "[object Object]".
-		const { toMedia } = await import("../src/fetch-content/cobalt.ts");
+		const { toMedia } = await import("../src/lib/sources/cobalt.ts");
 		const cookie = { toString: () => "ttwid=abc" } as unknown as string;
 		const media = toMedia({ urls: "https://cdn/v.mp4", filename: "v.mp4", headers: { cookie } }, "tiktok");
 		expect(media?.headers.cookie).toBe("ttwid=abc");
