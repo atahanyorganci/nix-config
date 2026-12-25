@@ -43,6 +43,30 @@ netbird-release: is-clean
     git tag -a "$tag" -m "NetBird $versions"
     git push origin "$tag"
 
+# Tag the current Autolith version so CI builds it and pushes it to Cachix. Cuts
+# `autolith/v<version>`; if that tag already exists on an older commit, cuts the
+# next free `autolith/v<version>+N` instead.
+autolith-release: is-clean
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch --quiet --tags origin main
+    if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+        echo "HEAD is not origin/main; push main first" >&2
+        exit 1
+    fi
+    version=$(nix eval --raw ".#packages.x86_64-linux.autolith.version")
+    tag="autolith/v$version"
+    n=0
+    while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
+        if [ "$(git rev-list -n 1 "$tag")" = "$(git rev-parse HEAD)" ]; then
+            echo "HEAD is already tagged $tag"
+            exit 0
+        fi
+        n=$((n + 1))
+        tag="autolith/v$version+$n"
+    done
+    git tag -a "$tag" -m "Autolith $version"
+    git push origin "$tag"
 # Root of the pi package the Nix options are generated from. Taken from the
 # flake so the options always match the pi that actually gets installed.
 pi_expr := "let f = builtins.getFlake (toString ./.); p = import f.inputs.nixpkgs { system = builtins.currentSystem; }; in p.pi-coding-agent"

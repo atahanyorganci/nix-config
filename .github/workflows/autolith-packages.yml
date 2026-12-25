@@ -1,0 +1,72 @@
+name: Autolith Packages
+
+# Releases are cut by pushing an `autolith/v<version>` tag (see `just
+# autolith-release`). A rebuild of the same version is either an
+# `autolith/v<version>+N` tag or a manual run of this workflow.
+on:
+  push:
+    tags: ["autolith/v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            system: x86_64-linux
+          - runner: ubuntu-24.04-arm
+            system: aarch64-linux
+          - runner: macos-latest
+            system: aarch64-darwin
+    runs-on: ${{ matrix.runner }}
+    env:
+      PACKAGES: autolith autolith-headless
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: atahanyorganci
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      # On a tag, every package must be at the tagged version (ignoring a `+N`
+      # rebuild suffix). On a manual run, they must at least agree.
+      - name: Check package versions
+        run: |
+          set -euo pipefail
+          want=
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            want="${GITHUB_REF_NAME#autolith/v}"
+            want="${want%%+*}"
+          fi
+          for pkg in $PACKAGES; do
+            have="$(nix eval --raw --accept-flake-config ".#packages.${{ matrix.system }}.$pkg.version")"
+            want="${want:-$have}"
+            if [ "$have" != "$want" ]; then
+              echo "::error::$pkg is at $have, expected $want"
+              exit 1
+            fi
+          done
+          echo "Autolith $want on ${{ matrix.system }}"
+
+      - name: Build Autolith packages (${{ matrix.system }})
+        run: |
+          set -euo pipefail
+          args=()
+          for pkg in $PACKAGES; do
+            args+=(".#packages.${{ matrix.system }}.$pkg")
+          done
+          nix build -L --no-link --print-out-paths --accept-flake-config "${args[@]}" > out-paths
+
+      - name: Push Autolith packages to Cachix
+        run: cachix push atahanyorganci < out-paths
