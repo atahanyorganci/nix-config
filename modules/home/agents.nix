@@ -8,16 +8,22 @@ in {
     config,
     pkgs,
     ...
-  }: {
+  }: let
+    autolith =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then pkgs.autolith
+      else pkgs.autolith-headless;
+  in {
     options.agents.enable = lib.mkEnableOption "Agent harnesses";
     config = lib.mkIf config.agents.enable {
       # The usage widget otherwise asks `localhost:3000`, where the gateway
       # used to run.
       home.sessionVariables.PI_USAGE_ENDPOINT = "${gateway}/_/usage";
 
-      # Lets agents drive the real browser over MCP (`browse mcp`); pair the
-      # Chromium extension with `browse install` or `browse pair`.
-      home.packages = [pkgs.browse];
+      home.packages = with pkgs; [
+        browse
+        autolith
+      ];
 
       programs.pi = {
         enable = true;
