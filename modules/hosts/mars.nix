@@ -83,7 +83,6 @@
       setupKeyFile = "/var/lib/netbird-client/setup.key";
     };
     pihole.enable = true;
-    searx.enable = true;
     atuin-server.enable = true;
     vaultwarden = {
       enable = true;
