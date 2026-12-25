@@ -2,13 +2,13 @@
   flake.overlays.netbird = final: _prev: {
     netbird = final.buildGoModule rec {
       pname = "netbird";
-      version = "0.84.1";
+      version = "0.86.0";
 
       src = final.fetchFromGitHub {
         owner = "netbirdio";
         repo = "netbird";
         tag = "v${version}";
-        hash = "sha256-M1ATAwUM9JAXXzX8zjlfOs4r7cIto287rXYOgoWnxkM=";
+        hash = "sha256-wfR/Ui46StjZ8DLpThefM+EBe8lmXhSbIh9bMD/CBcI=";
       };
 
       # Share the go-modules derivation name across NetBird components.
@@ -16,7 +16,7 @@
         name = "netbird-${version}-go-modules";
       };
 
-      vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
+      vendorHash = "sha256-HooQ/3G0dgKlLw8aBdF4hznLjBC8DxdVw/4HJH8WPIE=";
 
       proxyVendor = true;
 

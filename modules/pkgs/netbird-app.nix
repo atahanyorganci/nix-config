@@ -3,11 +3,11 @@
     prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
       netbird-app = final.stdenvNoCC.mkDerivation rec {
         pname = "netbird-app";
-        version = "0.84.1";
+        version = "0.86.0";
 
         src = final.fetchurl {
           url = "https://github.com/netbirdio/netbird/releases/download/v${version}/netbird_${version}_darwin.pkg";
-          hash = "sha256-Fg7KRUVc1gp8t4UDsREO86VZEDJqqJmctpVSdgsb69M=";
+          hash = "sha256-qe/Gtid28VhpRcL2nStnMdqdtwtnXCUcG8KjYozWurA=";
         };
 
         nativeBuildInputs = with final; [
