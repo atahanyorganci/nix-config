@@ -125,42 +125,11 @@
         };
       };
     };
-    # SMB over the mesh, for Admin devices away from home; on the LAN it needs
-    # no rule.
-    meshServices.smb = {
-      port = 445;
-      groups = ["Admin"];
-    };
     # Screen Sharing (VNC) over the mesh, for Admin devices: `vnc://venus`.
     meshServices.screenSharing = {
       port = 5900;
       groups = ["Admin"];
     };
-    # SMB file sharing (replaces Apple's File Sharing)
-    samba = {
-      enable = true;
-      # Loopback, the LAN and the NetBird mesh (CGNAT range).
-      hostsAllow = ["127.0.0.1" "192.168.1.0/24" "100.64.0.0/10"];
-      bonjour.model = "Macmini9,1";
-      users.${user.username}.passwordFile = config.sops.secrets."samba/${user.username}".path;
-      shares = let
-        # Only atahan may connect, read or write.
-        private = {
-          validUsers = [user.username];
-          writeList = [user.username];
-        };
-      in {
-        # Movies and TV shows are on the NAS, which serves them itself.
-        Downloads =
-          private
-          // {
-            path = "${config.users.users.${user.username}.home}/Downloads";
-            comment = "Downloads, including Transmission's";
-          };
-      };
-    };
-    # From `hosts/venus.yaml` in the secrets repository.
-    sops.secrets."samba/${user.username}" = {};
     # Loopback KDC minting venus's own tickets for the NAS's Kerberos NFS
     # exports (`sec=krb5`). The NAS checks them with the keytab of
     # nfs/nas.yorganci.dev, exported once with `sudo krb5-local-kadmin -q
