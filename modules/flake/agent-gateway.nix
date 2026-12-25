@@ -6,7 +6,7 @@
   inherit (lib) types mkOption;
   infra = config.flake.infra;
 
-  # Every reasoning effort a model can list, shared with pi and Hermes.
+  # Every reasoning effort a model can list, shared with pi.
   allEfforts = ["none" "low" "medium" "high" "xhigh" "max"];
   # What a model accepts unless it says otherwise; `max` is opt-in.
   defaultEfforts = lib.remove "max" allEfforts;

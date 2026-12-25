@@ -87,10 +87,6 @@
       inputs.bun2nix.inputs.import-tree.follows = "import-tree";
       inputs.bun2nix.inputs.treefmt-nix.follows = "treefmt-nix";
     };
-    hermes-agent = {
-      url = "github:NousResearch/hermes-agent/v2026.7.20";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     agent = {
       url = "github:atahanyorganci/agent";
       inputs.nixpkgs.follows = "nixpkgs";

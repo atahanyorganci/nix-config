@@ -215,8 +215,8 @@ in {
   config.flake.agentNetwork = {
     enable = true;
     gateway = {
-      # Allocated by NetBird on the first deploy and never renamed; clients
-      # (Hermes) are configured with it, and the stack fails if it drifts.
+      # Allocated by NetBird on the first deploy and never renamed; clients are
+      # configured with it, and the stack fails if it drifts.
       endpoint = "kindred-prairie.yorganci.dev";
       logCollection = true;
       promptCollection = true;
@@ -239,7 +239,7 @@ in {
         guardrails = ["capture-prompts"];
       };
       agents = {
-        description = "Agent hosts such as jupiter (Hermes), uncapped";
+        description = "Agent hosts, uncapped";
         sourceGroups = ["Agent"];
         providers = ["agent-gateway"];
         guardrails = ["capture-prompts"];

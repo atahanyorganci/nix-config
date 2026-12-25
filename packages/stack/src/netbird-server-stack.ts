@@ -8,10 +8,6 @@ export interface NetbirdServerStackOutputs {
 		ip: string;
 		serverId: string;
 	};
-	jupiter: {
-		ip: string;
-		serverId: string;
-	};
 	saturn: {
 		ip: string;
 		instanceId: string;

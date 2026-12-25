@@ -132,48 +132,6 @@ export default NetbirdServerStack.make(
 			after: marsBootstrap.hash,
 		});
 
-		const jupiterIpv4 = yield* Hetzner.PrimaryIp("JupiterIpv4", {
-			name: "jupiter-ipv4",
-			type: "ipv4",
-			location: "nbg1",
-			autoDelete: false,
-		});
-		const jupiter = yield* Hetzner.Server("JupiterServer", {
-			name: "jupiter",
-			serverType: "cx33",
-			image: "ubuntu-24.04",
-			location: "nbg1",
-			sshKeys: [sshKey],
-			enableIpv6: false,
-		});
-		yield* Hetzner.Firewall("JupiterFirewall", {
-			name: "jupiter",
-			rules: [
-				{
-					direction: "in",
-					protocol: "tcp",
-					port: "22",
-					sourceIps: ["0.0.0.0/0", "::/0"],
-					description: "SSH",
-				},
-			],
-			applyTo: [jupiter],
-		});
-		const jupiterNixosBootstrap = yield* Command.Exec("JupiterNixosBootstrap", {
-			command: Output.map(
-				Output.all(jupiter.serverId, jupiterIpv4.ip),
-				([, host]) => `nix run .#nixos-bootstrap -- root@${host} .#pluto jupiter`,
-			),
-			cwd: REPO_ROOT,
-			memo: BOOTSTRAP_MEMO,
-		});
-		yield* Nix.NixOS("JupiterNixos", {
-			flakeRoot: REPO_ROOT,
-			configuration: "jupiter",
-			command: Output.map(jupiterIpv4.ip, host => `nix run .#nixos-deploy -- atahan@${host} .#jupiter`),
-			after: jupiterNixosBootstrap.hash,
-		});
-
 		const saturn = yield* Aws.exitNode({
 			name: "saturn",
 			publicKey: deployKey,
@@ -255,10 +213,6 @@ export default NetbirdServerStack.make(
 			mars: {
 				ip: marsIp,
 				serverId: marsServer.serverId,
-			},
-			jupiter: {
-				ip: jupiterIpv4.ip,
-				serverId: jupiter.serverId,
 			},
 			saturn: {
 				ip: saturn.publicIp,

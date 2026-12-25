@@ -20,7 +20,7 @@ import { isIPv4 } from "node:net";
 
 /** Inventory hosts that should normally be online on the mesh. */
 
-const REQUIRED_PEERS = ["mars", "mercury", "venus", "jupiter"] as const;
+const REQUIRED_PEERS = ["mars", "mercury", "venus"] as const;
 
 /** On Pi-hole's blocklist; resolves to 0.0.0.0 only when Pi-hole answers. */
 const BLOCKED_PROBE_DOMAIN = "doubleclick.net";
