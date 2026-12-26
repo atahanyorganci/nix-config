@@ -1,4 +1,6 @@
-{
+{config, ...}: let
+  infra = config.flake.infra;
+in {
   flake.modules.homeManager.shell = {
     pkgs,
     lib,
@@ -138,7 +140,7 @@
         ];
         forceOverwriteSettings = true;
         settings = {
-          sync_address = "https://atuin.yorganci.dev";
+          sync_address = "https://atuin.${infra.domain}";
           auto_sync = true;
           sync_frequency = "5m";
           update_check = false;

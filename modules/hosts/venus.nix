@@ -1,9 +1,11 @@
 {
   config,
   inputs,
+  lib,
   ...
 }: let
   user = config.flake.me;
+  infra = config.flake.infra;
   # NFS shares on the NAS, mounted on first access with the GUI session's
   # ticket. NFSv3, not 4.1: under Immich's concurrent jobs macOS's NFSv4.1
   # client deadlocked twice waiting for a session slot (`nfs41_sequence_set`)
@@ -22,8 +24,8 @@
     "rsize=262144"
     "wsize=262144"
     "sec=krb5"
-    "principal=${principal}@YORGANCI.DEV"
-    "sprincipal=nfs@nas.yorganci.dev"
+    "principal=${principal}@${lib.toUpper infra.domain}"
+    "sprincipal=nfs@nas.${infra.domain}"
     "resvport"
     "hard"
     "intr"
@@ -105,7 +107,7 @@
     # Arr Stack
     arr-stack = {
       enable = true;
-      domain = "yorganci.dev";
+      domain = infra.domain;
       # Movies and TV shows on the NAS.
       networkMounts = [config.nfsClient.automounts.media.mountPoint];
     };
@@ -132,16 +134,15 @@
     };
     # Loopback KDC minting venus's own tickets for the NAS's Kerberos NFS
     # exports (`sec=krb5`). The NAS checks them with the keytab of
-    # nfs/nas.yorganci.dev, exported once with `sudo krb5-local-kadmin -q
-    # "ktadd -norandkey -k <file> nfs/nas.yorganci.dev"` and imported in DSM
-    # (File Services > NFS > Kerberos Settings), with immich@YORGANCI.DEV
-    # mapped to the DSM user immich and media@YORGANCI.DEV to the DSM user
-    # media.
+    # nfs/nas.<infra.domain>, exported once with `sudo krb5-local-kadmin -q
+    # "ktadd -norandkey -k <file> nfs/nas.<infra.domain>"` and imported in DSM
+    # (File Services > NFS > Kerberos Settings), with immich@<realm> mapped to
+    # the DSM user immich and media@<realm> to the DSM user media.
     kerberos = {
       enable = true;
       masterPasswordFile = config.sops.secrets."kerberos/master".path;
       principals = {
-        "nfs/nas.yorganci.dev".passwordFile = config.sops.secrets."kerberos/nfs-nas".path;
+        "nfs/nas.${infra.domain}".passwordFile = config.sops.secrets."kerberos/nfs-nas".path;
         immich = {
           passwordFile = config.sops.secrets."kerberos/immich".path;
           keytab.owner = user.username;
@@ -172,7 +173,7 @@
     # NFSv4 owners map through this domain; DSM's NFSv4 domain matches.
     nfsClient = {
       enable = true;
-      nfs4Domain = "yorganci.dev";
+      nfs4Domain = infra.domain;
       # Immich's library: originals, thumbnails, database dumps.
       automounts.immich = {
         mountPoint = "/System/Volumes/Data/nas/immich";
@@ -198,7 +199,7 @@
       # Authelia only: password sign-in is off, Admin members are admins.
       oidc = {
         enable = true;
-        publicUrl = "https://photos.yorganci.dev";
+        publicUrl = "https://photos.${infra.domain}";
         groups = ["Admin" "User"];
       };
       settings = {

@@ -86,7 +86,7 @@
         default = ["pi" "agents"];
         description = ''
           Who the model is offered to: `pi` lists it in pi through
-          `ai.yorganci.dev`, `agents` serves it through the NetBird Agent
+          `ai.''${infra.domain}`, `agents` serves it through the NetBird Agent
           Network endpoint. Both by default.
         '';
       };
@@ -97,6 +97,7 @@ in {
     url = mkOption {
       type = types.str;
       default = "https://ai.${infra.domain}";
+      defaultText = lib.literalExpression ''"https://ai.''${infra.domain}"'';
       description = "The agent gateway on mars, serving the models under `/v1` and each account's limits under `/_/usage`.";
     };
     efforts = mkOption {

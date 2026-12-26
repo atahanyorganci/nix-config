@@ -100,10 +100,20 @@
     # set are tested with, and cached builds survive our nixpkgs bumps.
     autolith.url = "github:lambda-symbolics/autolith/v0.79.1";
   };
-  outputs = inputs:
+  outputs = inputs: let
+    sources = inputs.import-tree ./modules;
+  in
     inputs.flake-parts.lib.mkFlake {inherit inputs;} {
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
       imports = [
-        (inputs.import-tree ./modules)
+        inputs.flake-parts.flakeModules.modules
+        inputs.treefmt-nix.flakeModule
+        inputs.home-manager.flakeModules.home-manager
+        sources
       ];
     };
 }

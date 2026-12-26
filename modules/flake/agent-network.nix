@@ -68,6 +68,7 @@ in {
           proxyAddress = mkOption {
             type = types.str;
             default = infra.domain;
+            defaultText = lib.literalExpression "infra.domain";
             description = ''
               Proxy cluster the endpoint is allocated under. NetBird picks the
               label, so the endpoint reads `<adjective>-<noun>.<proxyAddress>`.
@@ -76,7 +77,7 @@ in {
           endpoint = mkOption {
             type = types.nullOr types.str;
             default = null;
-            example = "brave-otter.yorganci.dev";
+            example = lib.literalExpression ''"brave-otter.''${infra.domain}"'';
             description = ''
               The endpoint NetBird allocated, pinned after the first deploy so
               clients can be configured with it. The stack fails when the live
@@ -217,7 +218,7 @@ in {
     gateway = {
       # Allocated by NetBird on the first deploy and never renamed; clients are
       # configured with it, and the stack fails if it drifts.
-      endpoint = "kindred-prairie.yorganci.dev";
+      endpoint = "kindred-prairie.${infra.domain}";
       logCollection = true;
       promptCollection = true;
       redactPii = false;

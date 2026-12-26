@@ -23,7 +23,7 @@ import * as String from "effect/String";
 import { ModelCost } from "../agent-network.ts";
 import * as Catalog from "./catalog.ts";
 
-/** `.#infra.axiom` (`modules/flake/meta.nix`). */
+/** `.#infra.axiom` (`modules/flake/config.nix`). */
 export const AxiomInfra = Schema.Struct({
 	dataset: Schema.String,
 });

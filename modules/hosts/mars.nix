@@ -130,7 +130,7 @@
     oidcClients.synology-dsm = {
       name = "Synology DSM";
       secretDigest = "authelia/oidc/clients/synology-dsm/secret-digest";
-      redirectUris = ["https://nas.yorganci.dev"];
+      redirectUris = ["https://nas.${infra.domain}"];
       scopes = ["openid" "profile" "groups" "email"];
       pkce = false;
       groups = ["Admin" "User"];

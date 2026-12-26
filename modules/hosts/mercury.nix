@@ -4,6 +4,7 @@
   ...
 }: let
   user = config.flake.me;
+  infra = config.flake.infra;
   mercuryHomeConfiguration = {user, ...}: {
     agents.enable = true;
     home = {
@@ -184,7 +185,7 @@
     # Home Assistant: NetBird for mesh peers, Pangolin for public HTTPS.
     home-assistant = {
       enable = true;
-      externalUrl = "https://home-assistant.yorganci.dev";
+      externalUrl = "https://home-assistant.${infra.domain}";
       internalUrl = "http://mercury.netbird.selfhosted:8123";
     };
   };

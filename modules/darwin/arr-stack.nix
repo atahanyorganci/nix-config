@@ -31,7 +31,7 @@
       domain = mkOption {
         type = types.str;
         description = "The domain name for the Arr Stack.";
-        example = "yorganci.dev";
+        example = lib.literalExpression "infra.domain";
       };
       listenAddress = mkOption {
         type = types.str;
