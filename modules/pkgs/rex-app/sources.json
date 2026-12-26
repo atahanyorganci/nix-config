@@ -1,0 +1,10 @@
+{
+  "track": "stable",
+  "version": "1.0.2-2522",
+  "systems": {
+    "aarch64-darwin": {
+      "url": "https://blob.superlogical.com/public/rex-app/stable-arm64/Rex-1.0.2-2522.dmg",
+      "sha256": "cf0828390391bf631e5b3624ac1f8e7a3936a741164aa8d5bada913a9cec36d4"
+    }
+  }
+}

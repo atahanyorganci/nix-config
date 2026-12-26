@@ -70,6 +70,21 @@
             else {"${prefix}${name}" = value;}
         )
         attrs;
+
+      # `rex.server.settings` (generated, see ./generated/server-options.nix) is
+      # keyed by flag. Booleans are written out: some flags default to true.
+      serverCommand =
+        [(lib.getExe cfg.server.package) "server" "run"]
+        ++ lib.concatLists (lib.mapAttrsToList (
+            flag: value:
+              if value == null
+              then []
+              else if lib.isBool value
+              then ["--${flag}=${lib.boolToString value}"]
+              else lib.concatMap (item: ["--${flag}" (toString item)]) (lib.toList value)
+          )
+          cfg.server.settings)
+        ++ cfg.server.extraArgs;
     in {
       options.rex = {
         enable = lib.mkEnableOption "Rex terminal configuration";
@@ -106,8 +121,8 @@
           extraArgs = lib.mkOption {
             type = lib.types.listOf lib.types.str;
             default = [];
-            example = ["--max-sessions" "16"];
-            description = "Extra arguments for `rex server run`.";
+            example = ["--verbose"];
+            description = "Extra arguments for `rex server run`, for what `rex.server.settings` does not cover.";
           };
           environment = lib.mkOption {
             type = lib.types.attrsOf lib.types.str;
@@ -145,8 +160,8 @@
           rex.settings = lib.mapAttrs (_: lib.mkDefault) {
             appearance = "dark";
             interfaceStyle = "useTheme";
-            inactivePaneFadeMode = "none";
-            usesStandardInactiveWindowPaneStyles = false;
+            inactivePaneContentOpacity = 1.0;
+            inactivePaneSurfaceOpacity = 1.0;
             terminalFontName = config.stylix.fonts.monospace.name;
             terminalFallbackFontNames = [config.stylix.fonts.emoji.name];
             terminalFontPointSize = config.terminal.font.size;
@@ -204,7 +219,7 @@
             name = config.home.username;
             home = config.home.homeDirectory;
           in {
-            ProgramArguments = [(lib.getExe cfg.server.package) "server" "run"] ++ cfg.server.extraArgs;
+            ProgramArguments = serverCommand;
             RunAtLoad = true;
             KeepAlive = true;
             # launchd gives jobs a bare environment. HOME is what Rex derives
@@ -240,7 +255,7 @@
           # On Linux the server is a systemd user service; `nixos.rex` turns on
           # lingering so it starts at boot. On macOS `darwin.rex` runs it as a
           # launchd daemon instead. Settings follow upstream's unit
-          # (`home-manager-module.nix` in the `rex` flake input).
+          # (`home-manager-module.nix` in its prebuilt flake).
           systemd.user.services.rex = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
             Unit = {
               Description = "Rex Server";
@@ -255,7 +270,7 @@
               # once clients can connect.
               Type = "notify";
               NotifyAccess = "main";
-              ExecStart = lib.escapeShellArgs ([(lib.getExe cfg.server.package) "server" "run"] ++ cfg.server.extraArgs);
+              ExecStart = lib.escapeShellArgs serverCommand;
               Environment = lib.mapAttrsToList (name: value: "${name}=${value}") (
                 cfg.server.environment
                 // {

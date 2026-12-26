@@ -5,7 +5,7 @@ Rex.app ships no settings schema, but its Swift reflection metadata describes
 the settings store exactly: `RexMacOS.Settings` (and its siblings) are
 `@Observable` classes holding an `NSUserDefaults`, with one backing field per
 preference, e.g. `_tabStyle: RexMacOS.TabStyle`. This script joins three
-sources taken from the pinned app, so the options cannot drift from it:
+sources taken from the app, so the options cannot drift from it:
 
   1. Preference keys: `Workspace.*` string literals in `__TEXT,__cstring`.
   2. Value types: fields of every type that owns an `NSUserDefaults`, from
@@ -16,17 +16,16 @@ sources taken from the pinned app, so the options cannot drift from it:
      raw values does not, and its kebab-case or snake_case forms are there
      instead (`topLeft` is persisted as "top-left").
 
-Usage (from the repository, with the pinned app and tools wired in):
-  nix run .#rex-generate-options [-- --check]
+Usage:
+  app_options.py --app Rex.app --out FILE [--check]
 
-Directly:
-  generate-options.py --app Rex.app --out FILE
-                      [--formatter 'alejandra -q -'] [--check]
+The generator config in the output file holds what the app does not say: which
+settings to skip, which field stores a setting named differently, and the
+descriptions.
 
-`ipsw` must be on PATH (the flake package provides it).
+`ipsw` must be on PATH (the flake packages provide it).
 
-`--check` regenerates in memory and exits 1 if FILE differs, so a bump of
-`pkgs.rex-app` fails until the options are regenerated.
+`--check` regenerates in memory and exits 1 if FILE differs.
 """
 
 from __future__ import annotations
@@ -40,28 +39,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REGENERATE_HINT = "nix run .#rex-generate-options"
+from nix_source import Config, format_nix, nix_attr, nix_string, read_config, write_or_check
+
+REGENERATE_HINT = "nix run .#rex-app-generate-options"
 KEY_PREFIX = "Workspace."
-
-# Keys the app writes itself while running. Pinning them would fight the app
-# (window restoration, focus history, dismissed notices), so they are never
-# exposed as options.
-RUNTIME_STATE = {
-    "customThemes": "imported themes, written by Settings > Themes > Import",
-    "hasDismissedRaisedTextContrastNotice": "one-time notice bookkeeping",
-    "lastFocusedSession": "focus restoration",
-    "mutedTabs": "per-tab state keyed by runtime tab IDs",
-    "openWindows": "window restoration",
-    "programActivitySeen": "notification bookkeeping",
-    "sessionOrder": "sidebar ordering of runtime session IDs",
-    "sidebarShownHostIDs": "runtime host IDs",
-}
-
-# Keys whose backing field is named differently and cannot be derived by the
-# prefix rules in `normalize_field`.
-FIELD_ALIASES = {
-    "balancesSplitsOnCreation": "autobalancesSplits",
-}
 
 # Backing-field prefixes the app uses for computed wrappers around a stored
 # value (`_storedInterfaceStyle` backs `interfaceStyle`).
@@ -167,14 +148,14 @@ def normalize_field(name: str) -> str:
     return name
 
 
-def settings_fields(types: dict[str, SwiftType]) -> dict[str, tuple[str, str]]:
-    """Normalized field name -> (Swift type, owning type), for defaults owners."""
-    found: dict[str, tuple[str, str]] = {}
+def settings_fields(types: dict[str, SwiftType]) -> dict[str, str]:
+    """Normalized field name -> Swift type, for defaults owners."""
+    found: dict[str, str] = {}
     for swift_type in types.values():
         if "NSUserDefaults" not in swift_type.fields.values():
             continue
         for name, type_name in swift_type.fields.items():
-            found.setdefault(normalize_field(name), (type_name, swift_type.name))
+            found.setdefault(normalize_field(name), type_name)
     return found
 
 
@@ -206,27 +187,26 @@ def enum_values(enum: SwiftType, literals: set[str]) -> list[str]:
 @dataclass
 class Resolved:
     nix: str | None  # rendered `types.*` expression, or None when unsupported
-    swift: str
     reason: str = ""
 
 
 def resolve(type_name: str, types: dict[str, SwiftType], literals: set[str]) -> Resolved:
     bare = re.sub(r"\s*\?$", "", type_name)
     if bare in SCALARS:
-        return Resolved(f"types.{SCALARS[bare]}", type_name)
+        return Resolved(f"types.{SCALARS[bare]}")
     if bare == "[String]":
-        return Resolved("types.listOf types.str", type_name)
+        return Resolved("types.listOf types.str")
     swift_type = types.get(bare)
     if swift_type is None:
-        return Resolved(None, type_name, "type not found in Swift metadata")
+        return Resolved(None, "The app does not describe the type")
     if swift_type.kind != "enum":
-        return Resolved(None, type_name, f"{swift_type.kind}, persisted in an encoded form")
+        return Resolved(None, "Stored in an encoded form rather than as a plain value")
     if not swift_type.cases:
-        return Resolved(None, type_name, "enum without cases")
+        return Resolved(None, "The app does not describe the type")
     if any(payload is not None for payload in swift_type.cases.values()):
-        return Resolved(None, type_name, "enum with associated values")
+        return Resolved(None, "A choice that can carry extra data, so its values are not fixed")
     values = " ".join(nix_string(value) for value in enum_values(swift_type, literals))
-    return Resolved(f"types.enum [{values}]", type_name)
+    return Resolved(f"types.enum [{values}]")
 
 
 # --------------------------------------------------------------------------
@@ -234,25 +214,23 @@ def resolve(type_name: str, types: dict[str, SwiftType], literals: set[str]) -> 
 # --------------------------------------------------------------------------
 
 
-def nix_string(value: str) -> str:
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("${", "\\${") + '"'
-
-
-def nix_attr(name: str) -> str:
-    return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'-]*", name) else nix_string(name)
-
-
 @dataclass
 class Option:
-    key: str  # full defaults key, e.g. Workspace.experiments.usesNewQuickSwitcher
-    resolved: Resolved
-    owner: str
+    name: str  # defaults key without the prefix, e.g. experiments.usesNewQuickSwitcher
+    nix: str
+    description: str | None
+
+
+def describe_name(name: str) -> str:
+    """`quickTerminalHidesOnFocusLoss` -> "Quick terminal hides on focus loss"."""
+    words = re.sub(r"(?<=[a-z0-9])([A-Z])", lambda match: " " + match[1].lower(), name.rsplit(".", 1)[-1])
+    return f"{words[0].upper()}{words[1:]} (described only by its name)."
 
 
 def render_option(name: str, option: Option, depth: int) -> str:
     pad = "  " * depth
-    nix = option.resolved.nix
-    description = f"`{option.key}` (Swift `{option.resolved.swift}` in `{option.owner}`). Unset leaves Rex's built-in default."
+    nix = option.nix
+    description = option.description or describe_name(option.name)
     lines = [
         f"{pad}{nix_attr(name)} = mkOption {{",
         f"{pad}  type = types.nullOr ({nix});",
@@ -288,35 +266,47 @@ def render_tree(tree: dict, depth: int) -> str:
     return "\n".join(out)
 
 
-def emit(app_version: str, options: list[Option], skipped: list[tuple[str, str]]) -> str:
+def emit(app_version: str, config: Config, options: list[Option], untyped: dict[str, list[str]]) -> str:
     tree: dict = {}
     for option in options:
         node = tree
-        *parents, leaf = option.key[len(KEY_PREFIX) :].split(".")
+        *parents, leaf = option.name.split(".")
         for parent in parents:
             node = node.setdefault(parent, {})
         node[leaf] = option
     header = [
-        "# Generated by modules/pkgs/rex-generate-options/generate-options.py — DO NOT EDIT BY HAND.",
+        "# Generated by modules/pkgs/rex-update/app_options.py. Only edit the generator",
+        "# config below; anything else is overwritten.",
         "#",
         f"# Source: Rex.app {app_version} (Swift metadata of Contents/MacOS/Rex)",
         f"# Regenerate: {REGENERATE_HINT}",
         "#",
-        "# Every option is nullable and defaults to null; the module drops null",
-        "# values so unset options stay absent from the defaults domain and Rex",
-        "# applies its own default.",
+        config.block,
         "#",
-        "# Not exposed (use `rex.extraSettings` with the full key if needed):",
+        "# Settings without an option",
+        "#",
+        "# Rex.app also mentions the settings below, but not what values they take, so",
+        "# they cannot be typed options. They are listed for two reasons:",
+        "#",
+        "#   - `rex.extraSettings` can still set them by their full key, for example",
+        '#     `"Workspace.sshAgentChoice" = "gpg-agent"`, if you know a valid value.',
+        "#   - If a new release moves a setting here, its option is gone. The diff of",
+        "#     this list then explains the evaluation error.",
     ]
-    header += [f"#   - {key}: {reason}" for key, reason in sorted(skipped, key=lambda item: item[0].lower())]
+    for reason in sorted(untyped):
+        header += ["#", f"# {reason}:", *(f"#   {KEY_PREFIX}{name}" for name in sorted(untyped[reason], key=str.lower))]
     body = render_tree(tree, 5)
+    description = (
+        f"Rex.app preferences, written to the `com.superlogical.rex` defaults domain under `{KEY_PREFIX}`. "
+        "Unset options are left out, so Rex uses its default."
+    )
     return (
         "\n".join(header)
-        + "\n{\n  flake.modules.homeManager.rex = {lib, ...}: let\n    inherit (lib) mkOption types;\n  in {\n"
+        + "\n\n{\n  flake.modules.homeManager.rex = {lib, ...}: let\n    inherit (lib) mkOption types;\n  in {\n"
         + "    options.rex.settings = mkOption {\n      type = types.submodule {\n        options = {\n"
         + body
         + "\n        };\n      };\n      default = {};\n"
-        + f"      description = {nix_string(f'Rex.app preferences, written to the `com.superlogical.rex` defaults domain under `{KEY_PREFIX}`.')};\n"
+        + f"      description = {nix_string(description)};\n"
         + "    };\n  };\n}\n"
     )
 
@@ -324,16 +314,9 @@ def emit(app_version: str, options: list[Option], skipped: list[tuple[str, str]]
 # --------------------------------------------------------------------------
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--app", required=True, type=Path, help="path to Rex.app")
-    parser.add_argument("--out", required=True, type=Path, help="generated Nix file")
-    parser.add_argument("--formatter", help="command reading Nix on stdin and writing it to stdout")
-    parser.add_argument("--check", action="store_true", help="fail if --out is out of date")
-    args = parser.parse_args()
-
-    binary = args.app / "Contents" / "MacOS" / "Rex"
-    info = plistlib.loads((args.app / "Contents" / "Info.plist").read_bytes())
+def generate(app: Path, config: Config) -> str:
+    binary = app / "Contents" / "MacOS" / "Rex"
+    info = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
     app_version = f"{info['CFBundleShortVersionString']} ({info['CFBundleVersion']})"
 
     literals = cstrings(binary)
@@ -346,47 +329,40 @@ def main() -> int:
     # is captured, so a raised CalledProcessError would hide ipsw's stderr.
     dump = subprocess.run(["ipsw", "swift-dump", "--demangle", str(binary)], capture_output=True, text=True)
     if dump.returncode != 0 or not dump.stdout:
-        sys.stderr.write(dump.stderr)
-        return dump.returncode or 1
+        raise RuntimeError(f"ipsw swift-dump failed: {dump.stderr}")
     types = parse_swift_dump(dump.stdout)
     fields = settings_fields(types)
 
     options: list[Option] = []
-    skipped: list[tuple[str, str]] = []
-    for key in keys:
-        short = key[len(KEY_PREFIX) :]
-        leaf = short.rsplit(".", 1)[-1]
-        if short in RUNTIME_STATE:
-            skipped.append((key, f"runtime state ({RUNTIME_STATE[short]})"))
+    untyped: dict[str, list[str]] = {}
+    names = [key.removeprefix(KEY_PREFIX) for key in keys]
+    for name in names:
+        if name in config.skip:
             continue
-        entry = fields.get(FIELD_ALIASES.get(short, leaf))
-        if entry is None:
-            skipped.append((key, "no backing field in a defaults-owning type"))
+        leaf = name.rsplit(".", 1)[-1]
+        type_name = fields.get(config.aliases.get(name, leaf))
+        if type_name is None:
+            untyped.setdefault("No stored value found, often because the setting was retired or renamed", []).append(name)
             continue
-        type_name, owner = entry
         resolved = resolve(type_name, types, literals)
         if resolved.nix is None:
-            skipped.append((key, f"`{type_name}`: {resolved.reason}"))
+            untyped.setdefault(resolved.reason, []).append(name)
             continue
-        options.append(Option(key, resolved, owner))
+        options.append(Option(name, resolved.nix, config.descriptions.get(name)))
 
-    source = emit(app_version, options, skipped)
-    if args.formatter:
-        formatted = subprocess.run(args.formatter, input=source, capture_output=True, text=True, shell=True)
-        if formatted.returncode != 0:
-            raise SystemExit(f"formatter failed: {formatted.stderr}")
-        source = formatted.stdout
+    config.report(names, [option.name for option in options if option.description is None])
+    count = sum(map(len, untyped.values()))
+    print(f"rex-app: {len(options)} options, {count} untyped, from Rex.app {app_version}", file=sys.stderr)
+    return format_nix(emit(app_version, config, options, untyped))
 
-    print(f"rex: {len(options)} options, {len(skipped)} skipped, from Rex.app {app_version}", file=sys.stderr)
-    if args.check:
-        current = args.out.read_text() if args.out.exists() else ""
-        if current != source:
-            print(f"{args.out} is out of date; run `{REGENERATE_HINT}`", file=sys.stderr)
-            return 1
-        return 0
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(source)
-    return 0
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--app", required=True, type=Path, help="path to Rex.app")
+    parser.add_argument("--out", required=True, type=Path, help="generated Nix file")
+    parser.add_argument("--check", action="store_true", help="fail if --out is out of date")
+    args = parser.parse_args()
+    return write_or_check(generate(args.app, read_config(args.out)), args.out, args.check, REGENERATE_HINT)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+{
+  "track": "stable",
+  "version": "1.0.1",
+  "systems": {
+    "x86_64-linux": {
+      "url": "https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-linux-amd64.tar.gz",
+      "sha256": "5edbd023e837b88cc376b547ac0c8408091930ba61cb941e5b429da1e22a19ac"
+    },
+    "aarch64-linux": {
+      "url": "https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-linux-arm64.tar.gz",
+      "sha256": "8668f9a895c444e18c6df83094e290cdb920c5ae7cbc92eb4d3e12fc10d05cea"
+    },
+    "aarch64-darwin": {
+      "url": "https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-darwin-arm64.zip",
+      "sha256": "66ffcdd147bd639cdf863b9cce2a3241091cba13080577c12000475673bb5d9f"
+    }
+  }
+}
