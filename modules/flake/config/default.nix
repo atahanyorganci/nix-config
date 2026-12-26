@@ -1,19 +1,26 @@
-{...}: {
+# The flake's hand-written values. Their options are declared and described in
+# `cachix.nix` (`cache`), `me/default.nix` (`me`) and `infra.nix` (`infra`).
+{config, ...}: let
+  inherit (config.flake.me) ssh;
+in {
   config.flake = rec {
+    # The Cachix cache CI pushes to and every host substitutes from.
     cache = {
       name = "atahanyorganci";
       publicKey = "atahanyorganci.cachix.org-1:r9ZNvFHFKPxydR+do9PhRGHk2x/MuxG5U8ilm7t9mWs=";
       url = "https://${cache.name}.cachix.org";
     };
+    # The user on every host.
     me = {
       name = "Atahan Yorgancı";
       email = "atahanyorganci@hotmail.com";
       username = "atahan";
       shell = "fish";
-      key = "277004B9D6B7DCE3";
-      deployKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOjQEQWwP1aWkv4t/nzin3rRn7ueC7HWR+g9Tec1nwuS";
-      authorizedKeys = [me.deployKey];
+      authorizedKeys = [ssh.publicKey];
+      # The YubiKey's; `key`, `ssh` and the rest of `gpg` are read from it.
+      gpg.publicKey = ./yubi.asc;
     };
+    # What the hosts and the Alchemy stacks (`packages/stack`) share.
     infra = rec {
       domain = "yorganci.dev";
       netbirdManagementDomain = "netbird.${domain}";

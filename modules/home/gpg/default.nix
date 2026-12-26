@@ -3,6 +3,7 @@
     pkgs,
     config,
     lib,
+    user,
     ...
   }: let
     isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
@@ -10,14 +11,12 @@
       if isDarwin
       then ["~/.orbstack/ssh/config"]
       else [];
-    keyDirContents = builtins.readDir ./keys;
-    keyFileNames = builtins.attrNames keyDirContents;
-    publicKeys =
-      builtins.map (key: {
-        source = ./keys/${key};
+    publicKeys = [
+      {
+        source = user.gpg.publicKey;
         trust = 5;
-      })
-      keyFileNames;
+      }
+    ];
 
     # Local extra socket forwarded to remotes (gpg-agent enableExtraSocket).
     # Agent holders are Darwin today; GnuPG keeps sockets under ~/.gnupg there.

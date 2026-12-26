@@ -4,11 +4,24 @@
   ...
 }: {
   options.flake.cache = lib.mkOption {
+    description = "The Cachix cache CI pushes packages to and every host substitutes from.";
     type = lib.types.submodule {
       options = {
-        name = lib.mkOption {type = lib.types.str;};
-        url = lib.mkOption {type = lib.types.str;};
-        publicKey = lib.mkOption {type = lib.types.str;};
+        name = lib.mkOption {
+          type = lib.types.str;
+          description = "Name of the cache on Cachix, as `cachix push` takes it.";
+          example = "example";
+        };
+        url = lib.mkOption {
+          type = lib.types.str;
+          description = "URL Nix substitutes from.";
+          example = lib.literalExpression ''"https://''${cache.name}.cachix.org"'';
+        };
+        publicKey = lib.mkOption {
+          type = lib.types.str;
+          description = "Key the cache's store paths are signed with, as `trusted-public-keys` takes it.";
+          example = "example.cachix.org-1:AAAA...";
+        };
       };
     };
   };

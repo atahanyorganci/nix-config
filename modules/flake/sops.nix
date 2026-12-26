@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   options.flake.sops = lib.mkOption {
     type = lib.types.submodule {
       options.admins = lib.mkOption {
@@ -14,5 +18,5 @@
   };
 
   # The YubiKey-backed personal key (encryption subkey on the card).
-  config.flake.sops.admins = ["DC47AAEBB2632BEE427C6077277004B9D6B7DCE3"];
+  config.flake.sops.admins = [config.flake.me.gpg.fingerprint];
 }

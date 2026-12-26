@@ -27,9 +27,10 @@ const Me = Schema.Struct({
 	name: Schema.String,
 	email: Schema.String,
 	username: Schema.String,
-	// Not `authorizedKeys[0]`: login keys must be free to change, while this key
-	// is baked into Saturn's key pair and user data, which replace the instance.
-	deployKey: Schema.String,
+	// Servers are provisioned with the YubiKey's SSH key: the Hetzner SSH key, the
+	// AWS key pair and first-boot root access. It is baked into Saturn's key pair
+	// and user data, so changing the YubiKey replaces the instance.
+	ssh: Schema.Struct({ publicKey: Schema.String }),
 });
 
 const Infra = Schema.Struct({
@@ -97,7 +98,7 @@ export default NetbirdServerStack.make(
 			Nix.evaluate({ flakeRoot: REPO_ROOT, attr: "stackAdmin" }, StackAdmin),
 		]);
 
-		const deployKey = me.deployKey;
+		const deployKey = me.ssh.publicKey;
 
 		const sshKey = yield* Hetzner.SshKey("DeployKey", {
 			name: me.username,
