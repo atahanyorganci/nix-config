@@ -4,7 +4,12 @@
   lib,
   ...
 }: {
-  perSystem = {system, ...}: {
+  options.flake.darwinConfigurations = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.raw;
+    default = {};
+  };
+
+  config.perSystem = {system, ...}: {
     _module.args.pkgs = import inputs.nixpkgs {
       inherit system;
       config = {
