@@ -444,28 +444,6 @@
         "type": "github"
       }
     },
-    "firefox-addons": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "dir": "pkgs/firefox-addons",
-        "lastModified": 1796097778,
-        "narHash": "sha256-dB2a/4lwJwSTZvejQ9W1/yveaEw9J9MNJbDEKVpIjG0=",
-        "owner": "rycee",
-        "repo": "nur-expressions",
-        "rev": "3f35144cae2cc6ace66e64ac744e1adf772830d8",
-        "type": "gitlab"
-      },
-      "original": {
-        "dir": "pkgs/firefox-addons",
-        "owner": "rycee",
-        "repo": "nur-expressions",
-        "type": "gitlab"
-      }
-    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -479,26 +457,6 @@
       "original": {
         "owner": "rafaelmardojai",
         "repo": "firefox-gnome-theme",
-        "type": "github"
-      }
-    },
-    "firefox-nix-darwin": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795586616,
-        "narHash": "sha256-4FpYI7zDRKEpC0aPT4P8oiqVO2cBx3CmQS31Ok/yAf4=",
-        "owner": "atahanyorganci",
-        "repo": "firefox-nix-darwin",
-        "rev": "123359b431f5d1c74267d86a6f557baa4d3a5cb1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "atahanyorganci",
-        "repo": "firefox-nix-darwin",
         "type": "github"
       }
     },
@@ -1027,8 +985,6 @@
         "deploy-rs": "deploy-rs",
         "determinate": "determinate",
         "disko": "disko",
-        "firefox-addons": "firefox-addons",
-        "firefox-nix-darwin": "firefox-nix-darwin",
         "flake-parts": "flake-parts_3",
         "home-manager": "home-manager",
         "hunk": "hunk",
@@ -1041,7 +997,6 @@
         "secrets": "secrets",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
-        "t3code": "t3code",
         "treefmt-nix": "treefmt-nix_2",
         "vscode-server": "vscode-server"
       }
@@ -1194,35 +1149,6 @@
         "owner": "nix-systems",
         "ref": "future-26.11",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "t3code": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "import-tree": [
-          "import-tree"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1789372485,
-        "narHash": "sha256-avkWiCIYkmt/17aBuJcc6mGLVliw7dQ1JFDd/h0GGV4=",
-        "owner": "atahanyorganci",
-        "repo": "t3code",
-        "rev": "695746889f0e70eff8ea7ed07fc9aca3ed19f421",
-        "type": "github"
-      },
-      "original": {
-        "owner": "atahanyorganci",
-        "repo": "t3code",
         "type": "github"
       }
     },
