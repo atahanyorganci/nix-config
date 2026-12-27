@@ -50,10 +50,11 @@ in {
 
         # fetch-content shells out to ImageMagick (validate and downscale
         # images), poppler (PDF figures), gh (GitHub API) and ffmpeg (HLS and
-        # video streams from cobalt). web-search shells out to curl-impersonate's
-        # Firefox profile for DuckDuckGo. Putting them on pi's PATH rather than
-        # depending on the user's profile keeps the extension working regardless
-        # of what is installed globally.
+        # video streams from cobalt). Dictation records with ffmpeg, too.
+        # web-search shells out to curl-impersonate's Firefox profile for
+        # DuckDuckGo. Putting them on pi's PATH rather than depending on the
+        # user's profile keeps the extension working regardless of what is
+        # installed globally.
         extraPackages = [
           pkgs.imagemagick
           pkgs.poppler-utils

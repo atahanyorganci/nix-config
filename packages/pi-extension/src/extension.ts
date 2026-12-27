@@ -5,6 +5,7 @@ import { fetchContent } from "./tools/fetch-content.ts";
 import { webSearch } from "./tools/web-search.ts";
 import { registerModelProfile } from "./tui/model-profile.ts";
 import { registerUsage } from "./tui/usage.ts";
+import { registerVoice } from "./tui/voice.ts";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 /**
@@ -18,4 +19,5 @@ export default function extension(pi: ExtensionAPI): void {
 	registerJobs(pi);
 	registerModelProfile(pi);
 	registerUsage(pi);
+	registerVoice(pi);
 }

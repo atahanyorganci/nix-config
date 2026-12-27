@@ -61,7 +61,7 @@ class Session {
 			hasUI: mode === "tui",
 			isProjectTrusted: () => false,
 			model: undefined,
-			modelRegistry: { find: () => ({}), complete: this.complete },
+			modelRegistry: { find: () => ({}), streamSimple: () => ({ result: this.complete }) },
 			sessionManager: {
 				getEntries: () => this.entries,
 				getBranch: () => this.entries,

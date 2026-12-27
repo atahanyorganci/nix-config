@@ -1,14 +1,13 @@
 /** Naming a job in a few words, by asking a small model about its command. */
 
+import { askSmallModel } from "../small-model.ts";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 
-/** Cheap, and fast enough that the name is there within a second or two. */
-const DESCRIPTION_MODEL = { provider: "llm-gateway", id: "claude-code/claude-haiku-5-5" };
 const TIMEOUT_MS = 20_000;
 const MAX_COMMAND_LENGTH = 4_000;
 const MAX_DESCRIPTION_LENGTH = 60;
 
-const SYSTEM_PROMPT = [
+const INSTRUCTIONS = [
 	"You name shell commands for a status line.",
 	"Reply with 3 to 6 words saying what the command does, such as: Build mars configuration.",
 	"Start with a verb in the imperative. No quotes, no full stop, nothing else.",
@@ -24,25 +23,13 @@ export async function describeCommand(
 	command: string,
 ): Promise<string | undefined> {
 	if (!enabled()) return undefined;
-	const model = registry.find(DESCRIPTION_MODEL.provider, DESCRIPTION_MODEL.id);
-	if (!model) return undefined;
 	try {
-		const response = await registry.complete(
-			model,
-			{
-				systemPrompt: SYSTEM_PROMPT,
-				messages: [
-					{
-						role: "user",
-						content: `<command>\n${command.slice(0, MAX_COMMAND_LENGTH)}\n</command>`,
-						timestamp: Date.now(),
-					},
-				],
-			},
-			{ signal: AbortSignal.timeout(TIMEOUT_MS) },
-		);
-		if (response.stopReason !== "stop") return undefined;
-		return parseDescription(response.content.map(part => (part.type === "text" ? part.text : "")).join(""));
+		const reply = await askSmallModel(registry, {
+			instructions: INSTRUCTIONS,
+			input: `<command>\n${command.slice(0, MAX_COMMAND_LENGTH)}\n</command>`,
+			signal: AbortSignal.timeout(TIMEOUT_MS),
+		});
+		return parseDescription(reply);
 	} catch {
 		// The shortened command stands in for it.
 		return undefined;

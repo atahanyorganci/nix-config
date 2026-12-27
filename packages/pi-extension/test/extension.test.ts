@@ -26,6 +26,6 @@ it("registers every tool, provider and command with Pi", () => {
 	]);
 	expect(registerProvider.mock.calls.map(([provider]) => provider.id)).toEqual(["llm-gateway"]);
 	expect(new Set(registerCommand.mock.calls.map(([name]) => name))).toEqual(
-		new Set(["context", "fast", "job", "usage"]),
+		new Set(["context", "fast", "job", "usage", "voice"]),
 	);
 });
