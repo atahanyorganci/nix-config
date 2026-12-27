@@ -1,3 +1,4 @@
+import { registerJobs } from "./jobs.ts";
 import { llmGatewayProvider } from "./providers/llm-gateway.ts";
 import { context7 } from "./tools/context7.ts";
 import { fetchContent } from "./tools/fetch-content.ts";
@@ -14,6 +15,7 @@ export default function extension(pi: ExtensionAPI): void {
 	pi.registerTool(fetchContent);
 	pi.registerTool(webSearch);
 	pi.registerProvider(llmGatewayProvider);
+	registerJobs(pi);
 	registerModelProfile(pi);
 	registerUsage(pi);
 }

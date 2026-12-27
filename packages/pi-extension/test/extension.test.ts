@@ -11,10 +11,21 @@ it("registers every tool, provider and command with Pi", () => {
 		registerCommand,
 		registerShortcut: vi.fn(),
 		registerFlag: vi.fn(),
+		registerMessageRenderer: vi.fn(),
 		on: vi.fn(),
 	} as never);
 
-	expect(registerTool.mock.calls.map(([tool]) => tool.name)).toEqual(["context7", "fetch_content", "web_search"]);
+	expect(registerTool.mock.calls.map(([tool]) => tool.name)).toEqual([
+		"context7",
+		"fetch_content",
+		"web_search",
+		"bash",
+		"job_list",
+		"job_read",
+		"job_stop",
+	]);
 	expect(registerProvider.mock.calls.map(([provider]) => provider.id)).toEqual(["llm-gateway"]);
-	expect(new Set(registerCommand.mock.calls.map(([name]) => name))).toEqual(new Set(["context", "fast", "usage"]));
+	expect(new Set(registerCommand.mock.calls.map(([name]) => name))).toEqual(
+		new Set(["context", "fast", "job", "usage"]),
+	);
 });

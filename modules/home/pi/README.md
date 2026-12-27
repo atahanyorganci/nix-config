@@ -140,9 +140,6 @@ metadata such as the llm-gateway provider's `serviceTiers`. Unlike the other
 JSON files this one is symlinked rather than copied: it belongs to an extension
 that only ever reads it, so nothing rewrites it at runtime.
 
-See `packages/pi-extension/docs/llm-gateway.md` for the extension's own
-behaviour and the file format it accepts.
-
 When `src` is a directory it is copied without `node_modules`, build caches or
 tooling configs, so a workspace package can be pointed at directly. Dropping
 `node_modules` matters: its entries are typically symlinks into a package
