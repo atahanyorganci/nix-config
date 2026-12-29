@@ -137,7 +137,7 @@ in {
             outline_panel.dock = "left";
             project_panel.dock = "left";
             terminal = {
-              shell.program = lib.getExe pkgs.${user.shell};
+              shell.program = user.shell;
               font_size = 12;
             };
             languages = rec {
