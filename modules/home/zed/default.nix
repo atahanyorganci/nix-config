@@ -12,6 +12,10 @@ in {
     cfg = config.zed;
     package = pkgs.zed-editor;
     remoteServer = package.remoteServerExecutableName;
+    zedDataDir =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "${config.home.homeDirectory}/Library/Application Support/Zed"
+      else "${config.xdg.dataHome}/zed";
 
     # The CLI launches the app bundle it was itself started from, which on
     # macOS is the `/nix/store` one. The Dock pins nix-darwin's copy in
@@ -69,6 +73,7 @@ in {
           mutableUserTasks = false;
           mutableUserDebug = false;
           extensions = [
+            "assembly"
             "astro"
             "docker-compose"
             "dockerfile"
@@ -76,6 +81,8 @@ in {
             "git-firefly"
             "just"
             "latex"
+            "lean4"
+            "make"
             "nix"
             "nu"
             "prisma"
@@ -204,6 +211,10 @@ in {
             }
           ];
         };
+        # Sail is not in Zed's registry. The packaged extension is a symlink
+        # into the installed directory, which Zed recognizes as a dev extension.
+        home.file."${zedDataDir}/extensions/installed/sail".source = pkgs.sail-zed;
+
         stylix.targets.zed = {
           # Stylix converts points to pixels (x4/3): 14px UI, 12px buffers.
           fonts.override = {
